@@ -1,21 +1,25 @@
+import { Link } from "react-router-dom";
 
+// Feature badges displayed in the hero section
 const features = [
   { icon: "🌱", title: "Fresh & Organic", text: "Natural produce" },
   { icon: "🛡️", title: "Verified Farmers", text: "Trusted marketplace" },
 ];
 
+// Quick statistics highlights
 const stats = [
   { icon: "♟", value: "Fair", label: "Farmer Prices" },
   { icon: "🌿", value: "Fresh", label: "Farm Products" },
   { icon: "🛡️", value: "Direct", label: "Farmer to Buyer" },
 ];
 
+// AmarFoshol Landing Hero section
 export default function Hero() {
   return (
     <section className="amar-hero relative">
       <div className="amar-hero-inner mx-auto grid max-w-7xl items-center gap-12 px-5 py-12 sm:px-8 md:grid-cols-2 md:py-14 lg:px-10">
 
-        {/* LEFT SIDE */}
+        {/* LEFT SIDE: Headings and action buttons */}
         <div className="amar-hero-copy relative z-10">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-green-200 px-4 py-2.5 text-sm font-semibold text-green-800">
             <span>🌿</span>
@@ -36,19 +40,21 @@ export default function Hero() {
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <a
-              href="#marketplace"
+            {/* Primary button links to Marketplace */}
+            <Link
+              to="/marketplace"
               className="amar-primary-btn inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-7 font-semibold text-white"
             >
               Explore Products <span>→</span>
-            </a>
+            </Link>
 
-            <a
-              href="#get-started"
+            {/* Secondary button links to registration/about section */}
+            <Link
+              to="/#about"
               className="amar-secondary-btn inline-flex min-h-12 items-center justify-center rounded-full border border-green-700 bg-white/70 px-7 font-semibold text-green-800"
             >
               Sell Your Products
-            </a>
+            </Link>
           </div>
 
           {/* FEATURE STATS */}
@@ -79,7 +85,7 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* RIGHT SIDE IMAGE */}
+        {/* RIGHT SIDE: Farmer image and animated badges */}
         <div className="amar-visual relative mx-auto w-full max-w-[570px]">
           <div className="amar-orbit" />
           <div className="amar-image-shadow" />

@@ -1,36 +1,40 @@
-import React from "react";
+import { Link } from "react-router-dom";
 
-const Footer = () => {
+// AmarFoshol footer with quick navigation links and newsletter
+export default function Footer() {
   return (
-    <footer className="bg-[#f5faef] text-[#172b24] border-t border-green-100">
+    <footer className="border-t border-green-100 bg-[#f5faef] text-[#172b24]">
       {/* Newsletter */}
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-12">
-        <div className="bg-gradient-to-r from-[#087f43] to-[#159447] rounded-3xl px-7 py-9 md:px-12 md:py-10 flex flex-col md:flex-row items-center justify-between gap-6 text-white">
+      <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
+        <div className="flex flex-col items-center justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#087f43] to-[#159447] px-7 py-9 text-white md:flex-row md:px-12 md:py-10">
           <div>
-            <span className="text-green-100 text-sm font-semibold uppercase tracking-widest">
+            <span className="text-sm font-semibold uppercase tracking-widest text-green-100">
               Stay Connected
             </span>
-            <h2 className="text-2xl md:text-3xl font-bold mt-2">
+            <h2 className="mt-2 text-2xl font-bold md:text-3xl">
               Fresh Updates, Straight From Farms!
             </h2>
-            <p className="text-green-50 mt-2 text-sm md:text-base">
+            <p className="mt-2 text-sm text-green-50 md:text-base">
               Get the latest products, offers and farming updates.
             </p>
           </div>
 
           <form
-            onSubmit={(e) => e.preventDefault()}
-            className="flex w-full md:w-auto bg-white rounded-full p-1.5 shadow-lg"
+            onSubmit={(e) => {
+              e.preventDefault();
+              alert("Thank you for subscribing to AmarFoshol updates!");
+            }}
+            className="flex w-full rounded-full bg-white p-1.5 shadow-lg md:w-auto"
           >
             <input
               type="email"
               placeholder="Enter your email"
               required
-              className="min-w-0 w-full md:w-60 px-4 py-2.5 text-sm text-gray-800 outline-none rounded-full"
+              className="w-full min-w-0 rounded-full px-4 py-2.5 text-sm text-gray-800 outline-none md:w-60"
             />
             <button
               type="submit"
-              className="bg-[#087f43] hover:bg-[#066b37] text-white font-semibold px-5 py-2.5 rounded-full text-sm whitespace-nowrap transition"
+              className="whitespace-nowrap rounded-full bg-[#087f43] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#066b37]"
             >
               Subscribe
             </button>
@@ -39,25 +43,25 @@ const Footer = () => {
       </div>
 
       {/* Main Footer */}
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 pb-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
+      <div className="mx-auto max-w-7xl px-6 pb-10 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
 
           {/* Brand */}
           <div>
-            <a href="/" className="inline-flex items-center gap-2">
+            <Link to="/" className="inline-flex items-center gap-2">
               <span className="text-4xl">🌿</span>
               <span className="text-2xl font-extrabold tracking-tight">
                 Amar<span className="text-[#45a82e]">Foshol</span>
               </span>
-            </a>
+            </Link>
 
-            <p className="text-gray-600 text-sm leading-7 mt-5 max-w-xs">
+            <p className="mt-5 max-w-xs text-sm leading-7 text-gray-600">
               Connecting farmers directly with buyers for fair prices,
               fresh agricultural products, and a more transparent
               food supply chain.
             </p>
 
-            <div className="flex gap-3 mt-6">
+            <div className="mt-6 flex gap-3">
               {[
                 { name: "Facebook", icon: "f", url: "https://facebook.com" },
                 { name: "Instagram", icon: "◎", url: "https://instagram.com" },
@@ -67,9 +71,9 @@ const Footer = () => {
                   key={social.name}
                   href={social.url}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   aria-label={social.name}
-                  className="w-10 h-10 rounded-full bg-white border border-green-100 flex items-center justify-center text-[#087f43] font-bold hover:bg-[#087f43] hover:text-white transition"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-green-100 bg-white font-bold text-[#087f43] transition hover:bg-[#087f43] hover:text-white"
                 >
                   {social.icon}
                 </a>
@@ -79,71 +83,71 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div>
-            <h3 className="font-bold text-lg mb-5">Quick Links</h3>
+            <h3 className="mb-5 text-lg font-bold">Quick Links</h3>
             <ul className="space-y-3 text-sm text-gray-600">
               <li>
-                <a href="/" className="hover:text-green-700 transition">
+                <Link to="/" className="transition hover:text-green-700">
                   Home
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/marketplace" className="hover:text-green-700 transition">
+                <Link to="/marketplace" className="transition hover:text-green-700">
                   Marketplace
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/how-it-works" className="hover:text-green-700 transition">
+                <Link to="/#how-it-works" className="transition hover:text-green-700">
                   How It Works
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/about" className="hover:text-green-700 transition">
+                <Link to="/#about" className="transition hover:text-green-700">
                   About Us
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/contact" className="hover:text-green-700 transition">
+                <Link to="/#about" className="transition hover:text-green-700">
                   Contact Us
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
 
           {/* For Users */}
           <div>
-            <h3 className="font-bold text-lg mb-5">For Our Community</h3>
+            <h3 className="mb-5 text-lg font-bold">For Our Community</h3>
             <ul className="space-y-3 text-sm text-gray-600">
               <li>
-                <a href="/marketplace" className="hover:text-green-700 transition">
+                <Link to="/marketplace" className="transition hover:text-green-700">
                   Browse Products
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/farmer/register" className="hover:text-green-700 transition">
+                <Link to="/register" className="transition hover:text-green-700">
                   Become a Farmer
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/buyer/register" className="hover:text-green-700 transition">
+                <Link to="/register" className="transition hover:text-green-700">
                   Create Buyer Account
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/farmer/login" className="hover:text-green-700 transition">
+                <Link to="/login" className="transition hover:text-green-700">
                   Farmer Login
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/buyer/login" className="hover:text-green-700 transition">
+                <Link to="/login" className="transition hover:text-green-700">
                   Buyer Login
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
 
           {/* Contact */}
           <div>
-            <h3 className="font-bold text-lg mb-5">Get In Touch</h3>
+            <h3 className="mb-5 text-lg font-bold">Get In Touch</h3>
             <ul className="space-y-4 text-sm text-gray-600">
               <li className="flex items-start gap-3">
                 <span className="text-xl">📍</span>
@@ -159,21 +163,21 @@ const Footer = () => {
                 <span className="text-xl">✉️</span>
                 <a
                   href="mailto:support@amarfoshol.com"
-                  className="hover:text-green-700 transition break-all"
+                  className="break-all transition hover:text-green-700"
                 >
                   support@amarfoshol.com
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <span className="text-xl">📞</span>
-                <a href="tel:+8801000000000" className="hover:text-green-700 transition">
+                <a href="tel:+8801000000000" className="transition hover:text-green-700">
                   +880 1000-000000
                 </a>
               </li>
             </ul>
 
-            <div className="mt-5 inline-flex items-center gap-2 bg-white border border-green-100 rounded-full px-3 py-2">
-              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-green-100 bg-white px-3 py-2">
+              <span className="h-2 w-2 rounded-full bg-green-500"></span>
               <span className="text-xs font-medium text-gray-600">
                 Connecting Farms & Families
               </span>
@@ -182,18 +186,18 @@ const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-green-200 mt-10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-green-200 pt-6 text-sm text-gray-500 md:flex-row">
           <p className="text-center md:text-left">
             © {new Date().getFullYear()} AmarFoshol. All rights reserved.
           </p>
 
           <div className="flex flex-wrap justify-center gap-5">
-            <a href="/privacy-policy" className="hover:text-green-700 transition">
+            <Link to="/#about" className="transition hover:text-green-700">
               Privacy Policy
-            </a>
-            <a href="/terms" className="hover:text-green-700 transition">
+            </Link>
+            <Link to="/#about" className="transition hover:text-green-700">
               Terms & Conditions
-            </a>
+            </Link>
           </div>
 
           <p className="text-center">
@@ -203,6 +207,4 @@ const Footer = () => {
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}
