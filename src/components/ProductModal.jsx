@@ -1,40 +1,64 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useLanguage } from "../context/LanguageContext";
+import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 
-// ProductModal shows detailed product information, available stock, and a simple ordering form
+// ProductModal shows detailed product information, available stock, and cart/checkout actions
 export default function ProductModal({ product, onClose }) {
+  const { t, formatNumber, formatPrice } = useLanguage();
+  const { isAuthenticated } = useAuth();
+  const { addToCart } = useCart();
+  const navigate = useNavigate();
+
   // State for order quantity in kg / units
   const [quantity, setQuantity] = useState(1);
-
-  // States for buyer contact information
-  const [buyerName, setBuyerName] = useState("");
-  const [buyerPhone, setBuyerPhone] = useState("");
-  const [deliveryAddress, setDeliveryAddress] = useState("");
-
-  // State to track if the order was successfully placed
-  const [orderPlaced, setOrderPlaced] = useState(false);
+  const [addedSuccess, setAddedSuccess] = useState(false);
 
   // If no product is selected, do not render anything
   if (!product) return null;
 
+  const maxStock =
+    typeof product.stockQuantity === "number"
+      ? product.stockQuantity
+      : typeof product.stock === "number"
+      ? product.stock
+      : parseFloat(product.stock) || 9999;
+
+  const isOutOfStock = maxStock <= 0;
+
   // Calculate total price based on selected quantity
   const totalPrice = product.price * quantity;
 
-  // Handle placing a demo order
-  const handleOrderSubmit = (e) => {
-    e.preventDefault();
-    if (!buyerName || !buyerPhone) {
-      alert("Please provide your name and phone number so the farmer can contact you.");
-      return;
+  // Translate category name if available
+  const categoryLabel = t(`categories.${product.category}`, product.category);
+
+  // Handle Add to Cart
+  const handleAddToCart = () => {
+    const res = addToCart(product, quantity);
+    if (res.success) {
+      setAddedSuccess(true);
     }
-    setOrderPlaced(true);
+  };
+
+  // Handle Direct Buy Now
+  const handleBuyNow = () => {
+    addToCart(product, quantity);
+    onClose();
+    if (!isAuthenticated) {
+      navigate("/login?redirect=/checkout");
+    } else {
+      navigate("/checkout");
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm animate-fade-in">
       <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
         {/* Close Button */}
         <button
           type="button"
+          aria-label={t("productModal.closeAria") || "Close"}
           onClick={onClose}
           className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"
         >
@@ -44,7 +68,7 @@ export default function ProductModal({ product, onClose }) {
         {/* Modal Header with Category Badge */}
         <div className="mb-4">
           <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800">
-            {product.category}
+            {categoryLabel}
           </span>
           <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
             {product.name}
@@ -52,7 +76,7 @@ export default function ProductModal({ product, onClose }) {
         </div>
 
         {/* Product Image */}
-        <div className="relative mb-5 h-52 overflow-hidden rounded-2xl bg-green-50">
+        <div className="relative mb-5 h-56 overflow-hidden rounded-2xl bg-green-50 border border-gray-100">
           <img
             src={product.image}
             alt={product.name}
@@ -64,164 +88,146 @@ export default function ProductModal({ product, onClose }) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-green-100 bg-green-50/60 p-4 text-sm">
           <div>
             <p className="font-semibold text-slate-800">
-              👨‍🌾 Farmer: <span className="text-green-800">{product.farmer}</span>
+              👨‍🌾 {t("productModal.farmer")}: <span className="text-green-800 font-bold">{product.farmer}</span>
             </p>
-            <p className="mt-1 text-slate-600">
-              📍 Location: {product.location}
+            <p className="mt-1 text-xs text-slate-600">
+              📍 {t("productModal.location")}: {product.location}
             </p>
           </div>
           <div className="text-right">
-            <span className="font-bold text-amber-500">★ {product.rating}</span>
-            <p className="mt-1 text-xs font-semibold text-green-700">✓ Verified Seller</p>
+            <span className="font-bold text-amber-500">★ {formatNumber(product.rating || 5.0)}</span>
+            <p className="mt-1 text-xs font-semibold text-green-700">{t("productModal.verifiedSeller")}</p>
           </div>
         </div>
 
         {/* Product Description */}
         {product.description && (
-          <p className="mb-4 rounded-xl border border-slate-100 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-600">
+          <p className="mb-4 rounded-xl border border-slate-100 bg-slate-50 p-3.5 text-xs sm:text-sm leading-relaxed text-slate-600">
             {product.description}
           </p>
         )}
 
-        {/* Pricing Breakdown & Available Stock */}
-        <div className="mb-6 grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-4 text-center">
+        {/* Pricing Breakdown */}
+        <div className="mb-5 grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-4 text-center">
           <div>
-            <p className="text-xs text-slate-500">Farmer Direct Price</p>
+            <p className="text-xs text-slate-500">{t("productModal.farmerDirectPrice")}</p>
             <p className="mt-1 text-xl font-extrabold text-green-700">
-              ৳{product.price} <span className="text-xs font-normal">/unit</span>
+              {formatPrice(product.price)} <span className="text-xs font-normal">{t("common.perUnit")}</span>
             </p>
           </div>
           <div className="border-l border-slate-200">
-            <p className="text-xs text-slate-500">Market Reference</p>
+            <p className="text-xs text-slate-500">{t("productModal.marketReference")}</p>
             <p className="mt-1 text-xl font-bold text-slate-400 line-through">
-              ৳{product.marketPrice} <span className="text-xs font-normal">/unit</span>
+              {formatPrice(product.marketPrice || Math.round(product.price * 1.25))} <span className="text-xs font-normal">{t("common.perUnit")}</span>
             </p>
           </div>
         </div>
 
         {/* Stock Availability Indicator */}
-        {product.stock && (
-          <div className="mb-5 flex items-center justify-between rounded-xl border border-green-200 bg-green-50 px-4 py-2.5 text-xs font-semibold text-green-900">
-            <span>📦 In Stock from Farm:</span>
-            <span className="font-bold text-green-800">{product.stock}</span>
-          </div>
-        )}
+        <div className="mb-5 flex items-center justify-between rounded-xl border border-green-200 bg-green-50 px-4 py-2.5 text-xs font-semibold text-green-900">
+          <span>{t("productModal.inStockFromFarm")}</span>
+          <span className={`font-bold ${isOutOfStock ? "text-red-600" : "text-green-800"}`}>
+            {isOutOfStock ? (t("common.outOfStock") || "Out of Stock") : `${formatNumber(maxStock)} ${product.unit}`}
+          </span>
+        </div>
 
-        {/* If Order Placed: Success Message */}
-        {orderPlaced ? (
+        {/* Added to Cart Feedback State */}
+        {addedSuccess ? (
           <div className="rounded-2xl border border-green-200 bg-green-50 p-5 text-center">
-            <span className="text-4xl">🎉</span>
-            <h3 className="mt-2 text-lg font-bold text-green-900">
-              Order Request Sent!
+            <span className="text-3xl">🧺</span>
+            <h3 className="mt-2 text-base font-bold text-green-900">
+              {t("cart.itemAddedToast") || "Added to Cart!"}
             </h3>
-            <p className="mt-2 text-sm text-green-800">
-              Thank you, <span className="font-bold">{buyerName}</span>! Your request for{" "}
-              <span className="font-bold">{quantity} unit(s)</span> of {product.name} (Total: ৳{totalPrice}) has been sent to farmer{" "}
-              <span className="font-bold">{product.farmer}</span>.
+            <p className="mt-1 text-xs text-green-800">
+              {formatNumber(quantity)} {product.unit} {product.name} ({formatPrice(totalPrice)})
             </p>
-            <p className="mt-2 text-xs text-slate-600">
-              The farmer will contact you at <strong>{buyerPhone}</strong> to confirm delivery.
-            </p>
-            <button
-              type="button"
-              onClick={onClose}
-              className="mt-5 w-full rounded-xl bg-green-700 px-5 py-3 font-semibold text-white transition hover:bg-green-800"
-            >
-              Back to Marketplace
-            </button>
+            <div className="mt-5 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  navigate("/cart");
+                }}
+                className="flex-1 rounded-xl bg-green-700 py-3 text-xs font-bold text-white shadow transition hover:bg-green-800"
+              >
+                🛒 {t("cart.viewCartBtn") || "View Cart & Checkout"}
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                {t("cart.continueShopping") || "Continue Shopping"}
+              </button>
+            </div>
           </div>
         ) : (
-          /* Order Placement Form */
-          <form onSubmit={handleOrderSubmit} className="space-y-4">
-            {/* Quantity Selector */}
+          /* Quantity Selector & Action Buttons */
+          <div className="space-y-4">
+            {/* Quantity Stepper */}
             <div>
-              <label className="block text-sm font-semibold text-slate-700">
-                Quantity to Order
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                {t("productModal.quantityToOrder")}
               </label>
               <div className="mt-1.5 flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setQuantity((prev) => (prev > 1 ? prev - 1 : 1))}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-slate-50 font-bold text-slate-700 hover:bg-slate-100"
+                  disabled={quantity <= 1 || isOutOfStock}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-slate-50 font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
                 >
                   -
                 </button>
                 <input
                   type="number"
                   min="1"
+                  max={maxStock}
                   value={quantity}
+                  disabled={isOutOfStock}
                   onChange={(e) => {
-                    const val = parseInt(e.target.value) || 1;
-                    setQuantity(val > 0 ? val : 1);
+                    const val = parseInt(e.target.value, 10) || 1;
+                    setQuantity(Math.max(1, Math.min(val, maxStock)));
                   }}
                   className="h-10 w-24 rounded-xl border border-gray-200 text-center font-bold text-slate-800 outline-none focus:border-green-500"
                 />
                 <button
                   type="button"
-                  onClick={() => setQuantity((prev) => prev + 1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-slate-50 font-bold text-slate-700 hover:bg-slate-100"
+                  onClick={() => setQuantity((prev) => Math.min(prev + 1, maxStock))}
+                  disabled={quantity >= maxStock || isOutOfStock}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-slate-50 font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
                 >
                   +
                 </button>
                 <div className="ml-auto text-right">
-                  <span className="text-xs text-slate-500">Total Price:</span>
-                  <p className="text-lg font-extrabold text-green-800">৳{totalPrice}</p>
+                  <span className="text-xs text-slate-500">{t("productModal.totalPrice")}</span>
+                  <p className="text-lg font-extrabold text-green-800">{formatPrice(totalPrice)}</p>
                 </div>
               </div>
             </div>
 
-            {/* Buyer Name */}
-            <div>
-              <label className="block text-sm font-semibold text-slate-700">
-                Your Name
-              </label>
-              <input
-                type="text"
-                required
-                value={buyerName}
-                onChange={(e) => setBuyerName(e.target.value)}
-                placeholder="e.g. Tanvir Ahmed"
-                className="mt-1 w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100"
-              />
-            </div>
+            {/* Action Buttons */}
+            <div className="flex flex-col gap-2.5 sm:flex-row pt-2">
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={isOutOfStock}
+                className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#41644A] py-3.5 text-sm font-bold text-white shadow-md shadow-green-800/20 transition hover:bg-[#32503a] disabled:opacity-50"
+              >
+                <span>🛒</span>
+                <span>{t("marketplace.addToCart") || "Add to Cart"}</span>
+              </button>
 
-            {/* Buyer Phone */}
-            <div>
-              <label className="block text-sm font-semibold text-slate-700">
-                Phone Number (for Farmer contact)
-              </label>
-              <input
-                type="tel"
-                required
-                value={buyerPhone}
-                onChange={(e) => setBuyerPhone(e.target.value)}
-                placeholder="e.g. 01700000000"
-                className="mt-1 w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100"
-              />
+              <button
+                type="button"
+                onClick={handleBuyNow}
+                disabled={isOutOfStock}
+                className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-amber-600 py-3.5 text-sm font-bold text-white shadow-md shadow-amber-600/20 transition hover:bg-amber-700 disabled:opacity-50"
+              >
+                <span>⚡</span>
+                <span>{t("productModal.orderDirectlyBtn") || "Buy Now"}</span>
+              </button>
             </div>
-
-            {/* Delivery Location */}
-            <div>
-              <label className="block text-sm font-semibold text-slate-700">
-                Delivery Address
-              </label>
-              <input
-                type="text"
-                value={deliveryAddress}
-                onChange={(e) => setDeliveryAddress(e.target.value)}
-                placeholder="e.g. Dhanmondi, Dhaka"
-                className="mt-1 w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100"
-              />
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              className="mt-2 w-full rounded-xl bg-green-700 py-3.5 font-bold text-white shadow-md shadow-green-700/20 transition hover:bg-green-800"
-            >
-              Order Directly from Farmer →
-            </button>
-          </form>
+          </div>
         )}
       </div>
     </div>

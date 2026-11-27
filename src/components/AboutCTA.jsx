@@ -1,5 +1,8 @@
+import { useLanguage } from "../context/LanguageContext";
 
 export default function AboutCTA() {
+  const { t } = useLanguage();
+
   return (
     <section
       id="about"
@@ -10,23 +13,22 @@ export default function AboutCTA() {
         className="cta-panel mx-auto max-w-7xl rounded-3xl bg-green-800 px-6 py-10 text-center text-white sm:px-10 md:py-14"
       >
         <p className="text-sm font-bold uppercase tracking-[0.18em] text-green-200">
-          Better Farming, Better Future
+          {t("aboutCTA.tag")}
         </p>
 
         <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">
-          Growing Together with AmarFoshol
+          {t("aboutCTA.heading")}
         </h2>
 
         <p className="mx-auto mt-4 max-w-2xl leading-7 text-green-50">
-          A direct connection between farmers and buyers for
-          a fairer and more transparent agricultural marketplace.
+          {t("aboutCTA.description")}
         </p>
 
         <a
           href="#how-it-works"
           className="mt-7 inline-flex rounded-full bg-white px-7 py-3 font-bold text-green-800 transition hover:-translate-y-1 hover:bg-green-50"
         >
-          Learn More →
+          {t("aboutCTA.learnMore")}
         </a>
       </div>
     </section>

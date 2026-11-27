@@ -1,13 +1,27 @@
-import { useState } from "react";
-import { initialProducts } from "../data/products";
-import { categories } from "../data/categories";
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import ProductModal from "../components/ProductModal";
 import AddProductModal from "../components/AddProductModal";
+import { useLanguage } from "../context/LanguageContext";
+import { useCart } from "../context/CartContext";
+import { fetchCategories, fetchProducts } from "../services/api";
 
-// AmarFoshol Agricultural Marketplace Page
+// AmarFoshol Agricultural Marketplace Page (Powered by Real MySQL Backend)
 export default function Marketplace() {
-  // State for all products (initialized with demo products, can be updated by farmers)
-  const [products, setProducts] = useState(initialProducts);
+  const { t, formatNumber, formatPrice } = useLanguage();
+  const { addToCart, cartToast } = useCart();
+  const [justAddedId, setJustAddedId] = useState(null);
+
+  // State for products and categories loaded from MySQL API
+  const [products, setProducts] = useState([]);
+  const [categoriesList, setCategoriesList] = useState([]);
+
+  // Loading and Error states
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Trigger state for retries
+  const [reloadIndex, setReloadIndex] = useState(0);
 
   // Search input state
   const [search, setSearch] = useState("");
@@ -24,7 +38,45 @@ export default function Marketplace() {
   // State to toggle the Farmer Add Product modal
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
 
-  // Function to add a new farmer crop into the marketplace
+  // Load categories and initial products from MySQL
+  useEffect(() => {
+    let isCancelled = false;
+
+    async function loadData() {
+      try {
+        const [cats, prodsData] = await Promise.all([
+          fetchCategories(),
+          fetchProducts({ category: "All", search: "", sort: "default" }),
+        ]);
+        if (!isCancelled) {
+          setCategoriesList(cats);
+          setProducts(prodsData.products || []);
+          setError(null);
+          setLoading(false);
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          console.error("Error loading marketplace data from API:", err);
+          setError(err.message || t("marketplace.errorDesc"));
+          setLoading(false);
+        }
+      }
+    }
+
+    loadData();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [reloadIndex, t]);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setError(null);
+    setReloadIndex((prev) => prev + 1);
+  };
+
+  // Function to add a new farmer crop into the marketplace (local state update until Farmer Write API phase)
   const handleAddProduct = (newProduct) => {
     setProducts((prev) => [newProduct, ...prev]);
     // Switch to the newly listed category so farmer immediately sees it
@@ -41,9 +93,11 @@ export default function Marketplace() {
         product.farmer.toLowerCase().includes(query) ||
         product.location.toLowerCase().includes(query);
 
-      // Check category match
+      // Check category match (keeps original category names/IDs intact)
       const matchesCategory =
-        category === "All" || product.category === category;
+        category === "All" ||
+        product.category === category ||
+        String(product.categoryId) === String(category);
 
       return matchesSearch && matchesCategory;
     })
@@ -54,22 +108,25 @@ export default function Marketplace() {
       return b.id - a.id;
     });
 
+  // Get active category localized label
+  const activeCategoryLabel =
+    category === "All" ? t("marketplace.allProducts") : t(`categories.${category}`, category);
+
   return (
     <main className="min-h-screen bg-[#f8faf7]">
       {/* Hero Banner with Search Bar */}
       <section className="bg-gradient-to-br from-green-800 to-green-600 px-5 py-14 text-white md:py-20">
         <div className="mx-auto max-w-7xl">
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-green-100">
-            Fresh from Bangladesh's Farms
+            {t("marketplace.bannerTag")}
           </p>
 
           <h1 className="max-w-2xl text-3xl font-extrabold leading-tight md:text-5xl">
-            Discover Fresh Products at Fair Prices
+            {t("marketplace.bannerHeading")}
           </h1>
 
           <p className="mt-4 max-w-xl text-sm leading-7 text-green-50 md:text-base">
-            Buy authentic agricultural produce directly from verified farmers nationwide.
-            Compare prices, cut out unnecessary middlemen, and support rural growers.
+            {t("marketplace.bannerDesc")}
           </p>
 
           {/* Search Bar */}
@@ -78,7 +135,7 @@ export default function Marketplace() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by crop, farmer name, or district..."
+              placeholder={t("marketplace.searchPlaceholder")}
               className="min-w-0 flex-1 rounded-xl border border-white/30 bg-white px-5 py-3.5 text-slate-800 outline-none placeholder:text-slate-400 focus:ring-4 focus:ring-green-300/40"
             />
 
@@ -86,7 +143,7 @@ export default function Marketplace() {
               href="#products"
               className="rounded-xl bg-white px-6 py-3.5 text-center font-bold text-green-800 shadow-md transition hover:bg-green-50 hover:shadow-lg"
             >
-              Browse Products
+              {t("marketplace.browseProductsBtn")}
             </a>
           </div>
         </div>
@@ -101,13 +158,13 @@ export default function Marketplace() {
         <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="mb-1 text-xs font-bold uppercase tracking-wider text-green-700">
-              Direct Agricultural Marketplace
+              {t("marketplace.sectionTag")}
             </p>
             <h2 className="text-2xl font-extrabold text-slate-900 md:text-3xl">
-              All Available Crops & Products
+              {t("marketplace.sectionHeading")}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Showing authentic products from verified farmers across 9 agricultural categories.
+              {t("marketplace.sectionSubheading")}
             </p>
           </div>
 
@@ -119,7 +176,7 @@ export default function Marketplace() {
               onClick={() => setIsAddProductOpen(true)}
               className="rounded-xl bg-green-700 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-green-700/20 transition hover:-translate-y-0.5 hover:bg-green-800"
             >
-              + Farmer: List Crop
+              {t("marketplace.listCropBtn")}
             </button>
 
             {/* Sort Dropdown */}
@@ -128,7 +185,7 @@ export default function Marketplace() {
                 htmlFor="price-sort"
                 className="text-xs font-medium text-slate-600 whitespace-nowrap"
               >
-                Sort by:
+                {t("marketplace.sortBy")}
               </label>
               <select
                 id="price-sort"
@@ -136,21 +193,21 @@ export default function Marketplace() {
                 onChange={(e) => setSort(e.target.value)}
                 className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
               >
-                <option value="default">Newest First</option>
-                <option value="low">Price: Low to High</option>
-                <option value="high">Price: High to Low</option>
+                <option value="default">{t("marketplace.sortOptions.default")}</option>
+                <option value="low">{t("marketplace.sortOptions.low")}</option>
+                <option value="high">{t("marketplace.sortOptions.high")}</option>
               </select>
             </div>
           </div>
         </div>
 
         {/* ======================================================== */}
-        {/* CATEGORY NAVIGATION SECTION (9 Categories + All Products) */}
+        {/* CATEGORY NAVIGATION SECTION (Fetched from MySQL Database) */}
         {/* ======================================================== */}
         <div className="mb-10">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-800">
-              Browse by Agricultural Category:
+              {t("marketplace.browseByCategory")}
             </h3>
             {category !== "All" && (
               <button
@@ -158,7 +215,7 @@ export default function Marketplace() {
                 onClick={() => setCategory("All")}
                 className="text-xs font-semibold text-green-700 hover:underline"
               >
-                Reset to All ({products.length})
+                {t("marketplace.resetToAll")} ({formatNumber(products.length)})
               </button>
             )}
           </div>
@@ -176,7 +233,7 @@ export default function Marketplace() {
               }`}
             >
               <span>🌾</span>
-              <span>All Products</span>
+              <span>{t("marketplace.allProducts")}</span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] ${
                   category === "All"
@@ -184,20 +241,23 @@ export default function Marketplace() {
                     : "bg-slate-100 text-slate-600"
                 }`}
               >
-                {products.length}
+                {formatNumber(products.length)}
               </span>
             </button>
 
-            {/* 9 Agricultural Category Cards */}
-            {categories.map((cat) => {
-              const count = products.filter((p) => p.category === cat.id).length;
-              const isSelected = category === cat.id;
+            {/* MySQL Category Cards */}
+            {categoriesList.map((cat) => {
+              const count = products.filter(
+                (p) => p.category === cat.name || String(p.categoryId) === String(cat.id)
+              ).length;
+              const isSelected = category === cat.name || category === String(cat.id);
+              const catName = t(`categories.${cat.name}`, cat.name);
 
               return (
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setCategory(cat.id)}
+                  onClick={() => setCategory(cat.name)}
                   className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition-all duration-200 ${
                     isSelected
                       ? "bg-green-700 text-white shadow-md shadow-green-700/25 ring-2 ring-green-700"
@@ -205,7 +265,7 @@ export default function Marketplace() {
                   }`}
                 >
                   <span className="text-base">{cat.icon}</span>
-                  <span>{cat.name}</span>
+                  <span>{catName}</span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] ${
                       isSelected
@@ -213,7 +273,7 @@ export default function Marketplace() {
                         : "bg-slate-100 text-slate-600"
                     }`}
                   >
-                    {count}
+                    {formatNumber(count)}
                   </span>
                 </button>
               );
@@ -224,19 +284,23 @@ export default function Marketplace() {
         {/* Result Counter & Active Filters Display */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
           <p>
-            Showing{" "}
+            {t("marketplace.showing")}{" "}
             <span className="font-bold text-slate-800">
-              {filteredProducts.length}
+              {formatNumber(filteredProducts.length)}
             </span>{" "}
-            of <span className="font-bold">{products.length}</span> products
+            {t("marketplace.of")}{" "}
+            <span className="font-bold">{formatNumber(products.length)}</span>{" "}
+            {t("marketplace.productsCountLabel")}
             {category !== "All" && (
               <span>
-                {" "}in category <strong className="text-green-700">{category}</strong>
+                {" "}{t("marketplace.inCategory")}{" "}
+                <strong className="text-green-700">{activeCategoryLabel}</strong>
               </span>
             )}
             {search && (
               <span>
-                {" "}matching "<strong>{search}</strong>"
+                {" "}{t("marketplace.matching")}{" "}
+                "<strong>{search}</strong>"
               </span>
             )}
           </p>
@@ -250,18 +314,48 @@ export default function Marketplace() {
               }}
               className="font-semibold text-green-700 hover:underline"
             >
-              Clear all filters
+              {t("marketplace.clearAllFilters")}
             </button>
           )}
         </div>
 
+        {/* LOADING STATE */}
+        {loading && (
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+            <span className="loading loading-spinner loading-lg text-green-700"></span>
+            <p className="mt-4 text-sm font-semibold text-slate-600">
+              {t("marketplace.loadingProducts")}
+            </p>
+          </div>
+        )}
+
+        {/* ERROR STATE */}
+        {!loading && error && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+            <span className="text-4xl">⚠️</span>
+            <h3 className="mt-3 text-lg font-bold text-red-900">
+              {t("marketplace.errorTitle")}
+            </h3>
+            <p className="mt-2 text-sm text-red-700">{error}</p>
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="mt-5 rounded-xl bg-red-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-800"
+            >
+              {t("common.retry")}
+            </button>
+          </div>
+        )}
+
         {/* Product Cards Grid */}
-        {filteredProducts.length > 0 ? (
+        {!loading && !error && filteredProducts.length > 0 && (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredProducts.map((product) => {
-              const savings = Math.round(
-                ((product.marketPrice - product.price) / product.marketPrice) * 100
-              );
+              const savings =
+                product.marketPrice > product.price
+                  ? Math.round(((product.marketPrice - product.price) / product.marketPrice) * 100)
+                  : 0;
+              const productCategoryLabel = t(`categories.${product.category}`, product.category);
 
               return (
                 <article
@@ -279,13 +373,13 @@ export default function Marketplace() {
 
                     {/* Category Pill */}
                     <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-green-800 shadow-sm backdrop-blur-sm">
-                      {product.category}
+                      {productCategoryLabel}
                     </span>
 
                     {/* Savings Badge */}
                     {savings > 0 && (
                       <span className="absolute right-4 top-4 rounded-full bg-green-700 px-3 py-1 text-xs font-bold text-white shadow-sm">
-                        Save {savings}%
+                        {t("common.save")} {formatNumber(savings)}%
                       </span>
                     )}
                   </div>
@@ -299,7 +393,7 @@ export default function Marketplace() {
                       </h3>
 
                       <span className="shrink-0 text-sm font-semibold text-amber-500">
-                        ★ {product.rating}
+                        ★ {formatNumber(product.rating)}
                       </span>
                     </div>
 
@@ -307,7 +401,11 @@ export default function Marketplace() {
                     <div className="mb-2 flex items-center gap-2 text-sm text-slate-600">
                       <span>👨‍🌾</span>
                       <span className="font-medium text-slate-800">{product.farmer}</span>
-                      <span className="text-xs font-semibold text-green-600">✓ Verified</span>
+                      {product.isVerified && (
+                        <span className="text-xs font-semibold text-green-600">
+                          ✓ {t("common.verified")}
+                        </span>
+                      )}
                     </div>
 
                     {/* Location */}
@@ -318,7 +416,7 @@ export default function Marketplace() {
                     {/* Available Stock */}
                     {product.stock && (
                       <p className="mb-4 text-xs font-medium text-green-800">
-                        📦 In Stock: <span className="font-bold">{product.stock}</span>
+                        📦 {t("common.stock")}: <span className="font-bold">{product.stock}</span>
                       </p>
                     )}
 
@@ -326,48 +424,86 @@ export default function Marketplace() {
                     <div className="mt-auto mb-5 rounded-xl bg-green-50/70 p-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-medium text-slate-600">
-                          Farmer's Price
+                          {t("marketplace.farmersPrice")}
                         </span>
                         <span className="text-xl font-extrabold text-green-800">
-                          ৳{product.price}
+                          {formatPrice(product.price)}
                           <span className="text-xs font-normal text-slate-500">
-                            /unit
+                            {t("common.perUnit")}
                           </span>
                         </span>
                       </div>
 
                       <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
                         <span className="text-slate-500">
-                          Reference Market Price
+                          {t("marketplace.referenceMarketPrice")}
                         </span>
                         <span className="text-slate-400 line-through">
-                          ৳{product.marketPrice}/unit
+                          {formatPrice(product.marketPrice)}{t("common.perUnit")}
                         </span>
                       </div>
                     </div>
 
-                    {/* View Product Details Button */}
-                    <button
-                      type="button"
-                      onClick={() => setActiveProduct(product)}
-                      className="w-full rounded-xl bg-green-700 px-5 py-3 font-semibold text-white shadow-sm transition-all duration-300 hover:bg-green-800 hover:shadow-md hover:shadow-green-700/20"
-                    >
-                      View Details →
-                    </button>
+                    {/* Action Buttons: Add to Cart & View Details */}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const res = addToCart(product, 1);
+                          if (res.success) {
+                            setJustAddedId(product.id);
+                            setTimeout(() => setJustAddedId(null), 1500);
+                          }
+                        }}
+                        disabled={product.stock <= 0}
+                        className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl py-3 text-xs font-bold transition-all shadow-sm ${
+                          product.stock <= 0
+                            ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                            : justAddedId === product.id
+                            ? "bg-emerald-600 text-white"
+                            : "bg-[#41644A] text-white hover:bg-[#34523b] hover:shadow-md"
+                        }`}
+                      >
+                        {justAddedId === product.id ? (
+                          <>
+                            <span>✓</span>
+                            <span>{t("cart.added") || "Added"}</span>
+                          </>
+                        ) : product.stock <= 0 ? (
+                          <span>{t("common.outOfStock") || "Out of Stock"}</span>
+                        ) : (
+                          <>
+                            <span>🛒</span>
+                            <span>{t("marketplace.addToCart") || "Add to Cart"}</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setActiveProduct(product)}
+                        className="rounded-xl border border-gray-200 bg-white px-3.5 py-3 text-xs font-bold text-slate-700 transition hover:border-green-300 hover:bg-green-50"
+                        title={t("marketplace.viewDetails")}
+                      >
+                        👁️
+                      </button>
+                    </div>
                   </div>
                 </article>
               );
             })}
           </div>
-        ) : (
-          /* Empty State when no products match filters */
+        )}
+
+        {/* Empty State when no products match filters */}
+        {!loading && !error && filteredProducts.length === 0 && (
           <div className="rounded-2xl border border-dashed border-green-200 bg-white px-5 py-16 text-center">
             <div className="mb-3 text-4xl">🔎</div>
             <h3 className="text-xl font-bold text-slate-800">
-              No products found
+              {t("marketplace.noProductsTitle")}
             </h3>
             <p className="mt-2 text-sm text-slate-500">
-              No products match your current search or category filter.
+              {t("marketplace.noProductsDesc")}
             </p>
             <button
               type="button"
@@ -377,7 +513,7 @@ export default function Marketplace() {
               }}
               className="mt-5 rounded-xl bg-green-700 px-5 py-3 font-semibold text-white transition hover:bg-green-800"
             >
-              Reset Filters
+              {t("marketplace.resetFiltersBtn")}
             </button>
           </div>
         )}
@@ -398,6 +534,23 @@ export default function Marketplace() {
           onClose={() => setIsAddProductOpen(false)}
           onAddProduct={handleAddProduct}
         />
+      )}
+
+      {/* Floating Cart Toast Feedback */}
+      {cartToast && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-4 rounded-2xl bg-slate-900 px-5 py-4 text-white shadow-2xl animate-fade-in">
+          <span className="text-2xl">🧺</span>
+          <div className="text-xs">
+            <p className="font-bold text-emerald-400">{t("cart.itemAddedToast") || "Added to Cart"}</p>
+            <p className="text-slate-200">{cartToast.quantity} {cartToast.unit} {cartToast.name}</p>
+          </div>
+          <Link
+            to="/cart"
+            className="rounded-xl bg-green-600 px-3.5 py-2 text-xs font-bold text-white shadow hover:bg-green-500 transition"
+          >
+            {t("cart.viewCartBtn") || "View Cart"} →
+          </Link>
+        </div>
       )}
     </main>
   );

@@ -1,8 +1,15 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useLanguage } from "../context/LanguageContext";
+import { useAuth } from "../context/AuthContext";
 
-// Simple and beginner-friendly Login page for AmarFoshol
+// Complete Login page with real backend API authentication & role-based dashboard redirection
 export default function Login() {
+  const { t } = useLanguage();
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   // State for form input values
   const [emailOrPhone, setEmailOrPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -13,37 +20,54 @@ export default function Login() {
   // State for "Remember Me" checkbox
   const [rememberMe, setRememberMe] = useState(false);
 
-  // State for showing validation error messages
+  // Loading and Error states
+  const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // State to show a frontend demonstration success message
-  const [demoSuccess, setDemoSuccess] = useState(false);
-
-  // Simple form submit handler with basic validation
-  const handleSubmit = (e) => {
+  // Form submit handler with real API authentication
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Reset previous error
     setErrorMessage("");
 
     // 1. Check if email/phone is empty
     if (!emailOrPhone.trim()) {
-      setErrorMessage("Please enter your email or phone number.");
+      setErrorMessage(t("login.validation.emailOrPhoneRequired"));
       return;
     }
 
     // 2. Check if password is entered and has at least 6 characters
     if (!password) {
-      setErrorMessage("Please enter your password.");
+      setErrorMessage(t("login.validation.passwordRequired"));
       return;
     }
     if (password.length < 6) {
-      setErrorMessage("Password must be at least 6 characters long.");
+      setErrorMessage(t("login.validation.passwordLength"));
       return;
     }
 
-    // Since there is no backend yet, show a demo success state
-    setDemoSuccess(true);
+    setLoading(true);
+
+    try {
+      const authenticatedUser = await login({
+        emailOrPhone: emailOrPhone.trim(),
+        password,
+      });
+
+      // Role-based or intended redirect
+      if (location.state?.from?.pathname) {
+        navigate(location.state.from.pathname, { replace: true });
+      } else if (authenticatedUser?.role === "farmer") {
+        navigate("/farmer/dashboard", { replace: true });
+      } else if (authenticatedUser?.role === "buyer") {
+        navigate("/buyer/dashboard", { replace: true });
+      } else {
+        navigate("/marketplace", { replace: true });
+      }
+    } catch (err) {
+      setErrorMessage(err.message || t("common.error"));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -54,149 +78,123 @@ export default function Login() {
           <Link to="/" className="inline-flex items-center gap-2">
             <span className="text-4xl">🌿</span>
             <span className="text-2xl font-extrabold tracking-tight text-slate-900">
-              Amar<span className="text-green-600">Foshol</span>
+              {t("common.brandName")}
+              <span className="text-green-600">{t("common.brandHighlight")}</span>
             </span>
           </Link>
           <h1 className="mt-4 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-            Welcome Back
+            {t("login.welcomeBack")}
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            Sign in to access your direct farmer-to-buyer portal
+            {t("login.subheading")}
           </p>
         </div>
 
         {/* Card Container */}
         <div className="mt-8 rounded-3xl border border-gray-100 bg-white p-6 shadow-xl shadow-green-900/5 sm:p-8">
-          {/* If login demo is successful, show confirmation box */}
-          {demoSuccess ? (
-            <div className="rounded-2xl border border-green-200 bg-green-50 p-6 text-center">
-              <span className="text-5xl">🌾</span>
-              <h2 className="mt-3 text-xl font-bold text-green-900">
-                Demo Login Successful!
-              </h2>
-              <p className="mt-2 text-sm text-green-800">
-                Signed in as: <strong className="font-semibold">{emailOrPhone}</strong>
-              </p>
-              <div className="mt-4 rounded-xl bg-white p-3 text-xs text-slate-600 shadow-sm">
-                ℹ️ <strong>Presentation Note:</strong> This is a frontend demonstration.
-                Real database authentication with PHP & MySQL will be connected in the backend phase.
+          {/* Login Form */}
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Error Alert */}
+            {errorMessage && (
+              <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
+                ⚠️ {errorMessage}
               </div>
+            )}
 
-              <div className="mt-6 flex flex-col gap-3">
-                <Link
-                  to="/marketplace"
-                  className="rounded-xl bg-green-700 py-3 font-semibold text-white shadow-md transition hover:bg-green-800"
-                >
-                  Go to Marketplace →
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDemoSuccess(false);
-                    setPassword("");
-                  }}
-                  className="rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-                >
-                  Log out (Demo)
-                </button>
-              </div>
+            {/* Email or Phone Input */}
+            <div>
+              <label
+                htmlFor="emailOrPhone"
+                className="block text-sm font-semibold text-slate-700"
+              >
+                {t("login.emailOrPhone")}
+              </label>
+              <input
+                id="emailOrPhone"
+                type="text"
+                required
+                value={emailOrPhone}
+                onChange={(e) => setEmailOrPhone(e.target.value)}
+                placeholder={t("login.emailOrPhonePlaceholder")}
+                className="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-slate-800 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
+              />
             </div>
-          ) : (
-            /* Login Form */
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Error Alert */}
-              {errorMessage && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                  ⚠️ {errorMessage}
-                </div>
-              )}
 
-              {/* Email or Phone Input */}
-              <div>
-                <label
-                  htmlFor="emailOrPhone"
-                  className="block text-sm font-semibold text-slate-700"
-                >
-                  Email or Phone Number
-                </label>
-                <input
-                  id="emailOrPhone"
-                  type="text"
-                  value={emailOrPhone}
-                  onChange={(e) => setEmailOrPhone(e.target.value)}
-                  placeholder="e.g. farmer@amarfoshol.com or 01700000000"
-                  className="mt-1.5 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
-                />
-              </div>
-
-              {/* Password Input with Show/Hide Toggle */}
-              <div>
+            {/* Password Input */}
+            <div>
+              <div className="flex items-center justify-between">
                 <label
                   htmlFor="password"
                   className="block text-sm font-semibold text-slate-700"
                 >
-                  Password
+                  {t("login.password")}
                 </label>
-                <div className="relative mt-1.5">
-                  <input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter at least 6 characters"
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 pr-20 text-sm text-slate-800 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
-                  />
-                  {/* Show / Hide toggle button */}
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-                  >
-                    {showPassword ? "Hide 🙈" : "Show 👁️"}
-                  </button>
-                </div>
-              </div>
-
-              {/* Remember Me Checkbox & Forgot Password Link */}
-              <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 cursor-pointer text-slate-600">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300 text-green-700 focus:ring-green-500"
-                  />
-                  <span>Remember me</span>
-                </label>
-
                 <button
                   type="button"
-                  onClick={() => alert("Password reset will be available when the backend is connected.")}
-                  className="text-xs font-semibold text-green-700 hover:underline"
+                  onClick={() => alert(t("login.forgotPasswordAlert"))}
+                  className="text-xs font-semibold text-green-700 transition hover:text-green-800 hover:underline"
                 >
-                  Forgot password?
+                  {t("login.forgotPassword")}
                 </button>
               </div>
+              <div className="relative mt-1.5">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={t("login.passwordPlaceholder")}
+                  className="w-full rounded-xl border border-gray-200 px-4 py-2.5 pr-20 text-sm text-slate-800 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                >
+                  {showPassword ? t("login.hidePassword") : t("login.showPassword")}
+                </button>
+              </div>
+            </div>
 
-              {/* Submit Button */}
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-green-700 py-3.5 font-bold text-white shadow-md shadow-green-700/20 transition hover:bg-green-800"
+            {/* Remember Me Option */}
+            <div className="flex items-center">
+              <input
+                id="rememberMe"
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 rounded border-gray-300 text-green-600 focus:ring-green-500"
+              />
+              <label
+                htmlFor="rememberMe"
+                className="ml-2 block text-xs text-slate-600"
               >
-                Sign In →
-              </button>
-            </form>
-          )}
+                {t("login.rememberMe")}
+              </label>
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-700 py-3.5 font-bold text-white shadow-md shadow-green-700/20 transition hover:bg-green-800 disabled:opacity-60"
+            >
+              {loading && (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              )}
+              {loading ? t("login.signingInBtn") : t("login.signInBtn")}
+            </button>
+          </form>
 
           {/* Bottom link to Register */}
           <div className="mt-6 border-t border-gray-100 pt-5 text-center text-sm text-slate-600">
-            Don't have an account yet?{" "}
+            {t("login.noAccount")}{" "}
             <Link
               to="/register"
               className="font-bold text-green-700 hover:text-green-800 hover:underline"
             >
-              Register here
+              {t("login.registerHere")}
             </Link>
           </div>
         </div>

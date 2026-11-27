@@ -1,20 +1,43 @@
 import { Link } from "react-router-dom";
-
-// Feature badges displayed in the hero section
-const features = [
-  { icon: "🌱", title: "Fresh & Organic", text: "Natural produce" },
-  { icon: "🛡️", title: "Verified Farmers", text: "Trusted marketplace" },
-];
-
-// Quick statistics highlights
-const stats = [
-  { icon: "♟", value: "Fair", label: "Farmer Prices" },
-  { icon: "🌿", value: "Fresh", label: "Farm Products" },
-  { icon: "🛡️", value: "Direct", label: "Farmer to Buyer" },
-];
+import { useLanguage } from "../context/LanguageContext";
 
 // AmarFoshol Landing Hero section
 export default function Hero() {
+  const { t } = useLanguage();
+
+  // Feature badges displayed in the hero section
+  const features = [
+    {
+      icon: "🌱",
+      title: t("hero.features.organicTitle"),
+      text: t("hero.features.organicDesc"),
+    },
+    {
+      icon: "🛡️",
+      title: t("hero.features.verifiedTitle"),
+      text: t("hero.features.verifiedDesc"),
+    },
+  ];
+
+  // Quick statistics highlights
+  const stats = [
+    {
+      icon: "♟",
+      value: t("hero.stats.fair"),
+      label: t("hero.stats.fairLabel"),
+    },
+    {
+      icon: "🌿",
+      value: t("hero.stats.fresh"),
+      label: t("hero.stats.freshLabel"),
+    },
+    {
+      icon: "🛡️",
+      value: t("hero.stats.direct"),
+      label: t("hero.stats.directLabel"),
+    },
+  ];
+
   return (
     <section className="amar-hero relative">
       <div className="amar-hero-inner mx-auto grid max-w-7xl items-center gap-12 px-5 py-12 sm:px-8 md:grid-cols-2 md:py-14 lg:px-10">
@@ -23,20 +46,18 @@ export default function Hero() {
         <div className="amar-hero-copy relative z-10">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-green-200 px-4 py-2.5 text-sm font-semibold text-green-800">
             <span>🌿</span>
-            Direct Farmer Marketplace
+            {t("hero.badge")}
           </div>
 
           <h1 className="amar-hero-title text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-            Fresh From{" "}
-            <span>Our Farmers</span>
+            {t("hero.titlePrefix")}{" "}
+            <span>{t("hero.titleHighlight")}</span>
             <br />
-            Direct To You.
+            {t("hero.titleSuffix")}
           </h1>
 
           <p className="mt-5 max-w-[500px] text-base leading-[1.7] text-slate-600 sm:text-lg">
-            AmarFoshol connects farmers directly with buyers,
-            helping farmers get fair prices while customers get
-            fresh agricultural products at transparent prices.
+            {t("hero.description")}
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -45,7 +66,7 @@ export default function Hero() {
               to="/marketplace"
               className="amar-primary-btn inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-7 font-semibold text-white"
             >
-              Explore Products <span>→</span>
+              {t("hero.exploreProducts")} <span>→</span>
             </Link>
 
             {/* Secondary button links to registration/about section */}
@@ -53,7 +74,7 @@ export default function Hero() {
               to="/#about"
               className="amar-secondary-btn inline-flex min-h-12 items-center justify-center rounded-full border border-green-700 bg-white/70 px-7 font-semibold text-green-800"
             >
-              Sell Your Products
+              {t("hero.sellYourProducts")}
             </Link>
           </div>
 

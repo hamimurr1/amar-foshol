@@ -1,29 +1,29 @@
-
-const steps = [
-  {
-    number: "01",
-    icon: "👨‍🌾",
-    title: "Farmers List",
-    description:
-      "Farmers upload their fresh products with price and available quantity.",
-  },
-  {
-    number: "02",
-    icon: "🛒",
-    title: "Buyers Order",
-    description:
-      "Buyers browse products and place orders directly with farmers.",
-  },
-  {
-    number: "03",
-    icon: "🤝",
-    title: "Direct Connection",
-    description:
-      "Farmers receive fair prices and buyers get fresh products.",
-  },
-];
+import { useLanguage } from "../context/LanguageContext";
 
 export default function HowItWorks() {
+  const { t } = useLanguage();
+
+  const steps = [
+    {
+      number: t("howItWorks.steps.step1.number"),
+      icon: "👨‍🌾",
+      title: t("howItWorks.steps.step1.title"),
+      description: t("howItWorks.steps.step1.description"),
+    },
+    {
+      number: t("howItWorks.steps.step2.number"),
+      icon: "🛒",
+      title: t("howItWorks.steps.step2.title"),
+      description: t("howItWorks.steps.step2.description"),
+    },
+    {
+      number: t("howItWorks.steps.step3.number"),
+      icon: "🤝",
+      title: t("howItWorks.steps.step3.title"),
+      description: t("howItWorks.steps.step3.description"),
+    },
+  ];
+
   return (
     <section
       id="how-it-works"
@@ -32,15 +32,15 @@ export default function HowItWorks() {
       <div className="mx-auto max-w-7xl">
         <div className="section-heading mb-10 text-center">
           <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-green-700">
-            How It Works
+            {t("howItWorks.sectionTag")}
           </p>
 
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            From Farm to Your Door
+            {t("howItWorks.heading")}
           </h2>
 
           <p className="mt-3 text-slate-500">
-            Simple, transparent and direct.
+            {t("howItWorks.subheading")}
           </p>
         </div>
 

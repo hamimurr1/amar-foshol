@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
+import { useLanguage } from "../context/LanguageContext";
 
 // AmarFoshol footer with quick navigation links and newsletter
 export default function Footer() {
+  const { t } = useLanguage();
+
   return (
     <footer className="border-t border-green-100 bg-[#f5faef] text-[#172b24]">
       {/* Newsletter */}
@@ -9,26 +12,26 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-6 rounded-3xl bg-gradient-to-r from-[#087f43] to-[#159447] px-7 py-9 text-white md:flex-row md:px-12 md:py-10">
           <div>
             <span className="text-sm font-semibold uppercase tracking-widest text-green-100">
-              Stay Connected
+              {t("footer.stayConnected")}
             </span>
             <h2 className="mt-2 text-2xl font-bold md:text-3xl">
-              Fresh Updates, Straight From Farms!
+              {t("footer.newsletterHeading")}
             </h2>
             <p className="mt-2 text-sm text-green-50 md:text-base">
-              Get the latest products, offers and farming updates.
+              {t("footer.newsletterDesc")}
             </p>
           </div>
 
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              alert("Thank you for subscribing to AmarFoshol updates!");
+              alert(t("footer.newsletterThankYou"));
             }}
             className="flex w-full rounded-full bg-white p-1.5 shadow-lg md:w-auto"
           >
             <input
               type="email"
-              placeholder="Enter your email"
+              placeholder={t("footer.emailPlaceholder")}
               required
               className="w-full min-w-0 rounded-full px-4 py-2.5 text-sm text-gray-800 outline-none md:w-60"
             />
@@ -36,7 +39,7 @@ export default function Footer() {
               type="submit"
               className="whitespace-nowrap rounded-full bg-[#087f43] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#066b37]"
             >
-              Subscribe
+              {t("footer.subscribeBtn")}
             </button>
           </form>
         </div>
@@ -51,14 +54,12 @@ export default function Footer() {
             <Link to="/" className="inline-flex items-center gap-2">
               <span className="text-4xl">🌿</span>
               <span className="text-2xl font-extrabold tracking-tight">
-                Amar<span className="text-[#45a82e]">Foshol</span>
+                {t("common.brandName")}<span className="text-[#45a82e]">{t("common.brandHighlight")}</span>
               </span>
             </Link>
 
             <p className="mt-5 max-w-xs text-sm leading-7 text-gray-600">
-              Connecting farmers directly with buyers for fair prices,
-              fresh agricultural products, and a more transparent
-              food supply chain.
+              {t("footer.brandDescription")}
             </p>
 
             <div className="mt-6 flex gap-3">
@@ -83,31 +84,31 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="mb-5 text-lg font-bold">Quick Links</h3>
+            <h3 className="mb-5 text-lg font-bold">{t("footer.quickLinks")}</h3>
             <ul className="space-y-3 text-sm text-gray-600">
               <li>
                 <Link to="/" className="transition hover:text-green-700">
-                  Home
+                  {t("footer.links.home")}
                 </Link>
               </li>
               <li>
                 <Link to="/marketplace" className="transition hover:text-green-700">
-                  Marketplace
+                  {t("footer.links.marketplace")}
                 </Link>
               </li>
               <li>
                 <Link to="/#how-it-works" className="transition hover:text-green-700">
-                  How It Works
+                  {t("footer.links.howItWorks")}
                 </Link>
               </li>
               <li>
                 <Link to="/#about" className="transition hover:text-green-700">
-                  About Us
+                  {t("footer.links.aboutUs")}
                 </Link>
               </li>
               <li>
                 <Link to="/#about" className="transition hover:text-green-700">
-                  Contact Us
+                  {t("footer.links.contactUs")}
                 </Link>
               </li>
             </ul>
@@ -115,31 +116,31 @@ export default function Footer() {
 
           {/* For Users */}
           <div>
-            <h3 className="mb-5 text-lg font-bold">For Our Community</h3>
+            <h3 className="mb-5 text-lg font-bold">{t("footer.forCommunity")}</h3>
             <ul className="space-y-3 text-sm text-gray-600">
               <li>
                 <Link to="/marketplace" className="transition hover:text-green-700">
-                  Browse Products
+                  {t("footer.communityLinks.browseProducts")}
                 </Link>
               </li>
               <li>
                 <Link to="/register" className="transition hover:text-green-700">
-                  Become a Farmer
+                  {t("footer.communityLinks.becomeFarmer")}
                 </Link>
               </li>
               <li>
                 <Link to="/register" className="transition hover:text-green-700">
-                  Create Buyer Account
+                  {t("footer.communityLinks.createBuyerAccount")}
                 </Link>
               </li>
               <li>
                 <Link to="/login" className="transition hover:text-green-700">
-                  Farmer Login
+                  {t("footer.communityLinks.farmerLogin")}
                 </Link>
               </li>
               <li>
                 <Link to="/login" className="transition hover:text-green-700">
-                  Buyer Login
+                  {t("footer.communityLinks.buyerLogin")}
                 </Link>
               </li>
             </ul>
@@ -147,15 +148,15 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h3 className="mb-5 text-lg font-bold">Get In Touch</h3>
+            <h3 className="mb-5 text-lg font-bold">{t("footer.getInTouch")}</h3>
             <ul className="space-y-4 text-sm text-gray-600">
               <li className="flex items-start gap-3">
                 <span className="text-xl">📍</span>
                 <span>
-                  Bangladesh
+                  {t("footer.country")}
                   <br />
                   <span className="text-gray-500">
-                    Supporting local farmers nationwide
+                    {t("footer.supportingLocal")}
                   </span>
                 </span>
               </li>
@@ -179,7 +180,7 @@ export default function Footer() {
             <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-green-100 bg-white px-3 py-2">
               <span className="h-2 w-2 rounded-full bg-green-500"></span>
               <span className="text-xs font-medium text-gray-600">
-                Connecting Farms & Families
+                {t("footer.pillTag")}
               </span>
             </div>
           </div>
@@ -188,20 +189,20 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-green-200 pt-6 text-sm text-gray-500 md:flex-row">
           <p className="text-center md:text-left">
-            © {new Date().getFullYear()} AmarFoshol. All rights reserved.
+            © {new Date().getFullYear()} {t("common.brandName")}{t("common.brandHighlight")}. {t("footer.copyright")}
           </p>
 
           <div className="flex flex-wrap justify-center gap-5">
             <Link to="/#about" className="transition hover:text-green-700">
-              Privacy Policy
+              {t("footer.privacyPolicy")}
             </Link>
             <Link to="/#about" className="transition hover:text-green-700">
-              Terms & Conditions
+              {t("footer.termsConditions")}
             </Link>
           </div>
 
           <p className="text-center">
-            Made with <span className="text-red-500">♥</span> for Bangladesh
+            {t("footer.madeWithLove")} <span className="text-red-500">♥</span> {t("footer.forBangladesh")}
           </p>
         </div>
       </div>
