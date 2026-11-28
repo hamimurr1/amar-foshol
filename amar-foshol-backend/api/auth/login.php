@@ -67,6 +67,14 @@ try {
     // Record successful login attempt
     recordLoginAttempt($pdo, (int) $user['id'], $emailOrPhone, 'success');
 
+    // Update users.last_login timestamp upon successful login
+    try {
+        $updateLoginStmt = $pdo->prepare("UPDATE users SET last_login = NOW() WHERE id = :id");
+        $updateLoginStmt->execute(['id' => (int) $user['id']]);
+    } catch (Exception $e) {
+        error_log("Failed to update user last_login: " . $e->getMessage());
+    }
+
     // Prevent session fixation by regenerating session ID upon login
     startAuthSession();
     session_regenerate_id(true);
@@ -80,6 +88,7 @@ try {
         'role' => $user['role'],
         'district' => $user['district'],
         'profileImage' => $user['profile_image'] ?? null,
+        'lastLogin' => date('Y-m-d H:i:s'),
         'isVerified' => (bool) $user['is_verified'],
         'createdAt' => $user['created_at']
     ];

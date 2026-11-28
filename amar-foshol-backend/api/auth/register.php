@@ -105,22 +105,34 @@ try {
     $pdo = getDbConnection();
 
     // Check if email already registered
-    $checkStmt = $pdo->prepare("SELECT id FROM users WHERE email = :email LIMIT 1");
-    $checkStmt->execute(['email' => $email]);
-    if ($checkStmt->fetch()) {
+    $checkEmailStmt = $pdo->prepare("SELECT id FROM users WHERE email = :email LIMIT 1");
+    $checkEmailStmt->execute(['email' => $email]);
+    if ($checkEmailStmt->fetch()) {
         sendJsonResponse([
             'success' => false,
             'message' => 'An account with this email address already exists. Please sign in.'
         ], 409);
     }
 
+    // Check if phone number already registered
+    $checkPhoneStmt = $pdo->prepare("SELECT id FROM users WHERE phone = :phone LIMIT 1");
+    $checkPhoneStmt->execute(['phone' => $phone]);
+    if ($checkPhoneStmt->fetch()) {
+        sendJsonResponse([
+            'success' => false,
+            'message' => 'An account with this phone number already exists. Please sign in or use another number.'
+        ], 409);
+    }
+
     // Hash password with bcrypt
     $passwordHash = password_hash($password, PASSWORD_BCRYPT);
 
-    // Insert user
+    // Insert user inside a transaction to ensure complete record creation
+    $pdo->beginTransaction();
+
     $insertStmt = $pdo->prepare("
-        INSERT INTO users (full_name, email, phone, password_hash, role, district, profile_image, is_verified)
-        VALUES (:full_name, :email, :phone, :password_hash, :role, :district, :profile_image, :is_verified)
+        INSERT INTO users (full_name, email, phone, password_hash, role, district, profile_image, is_verified, created_at)
+        VALUES (:full_name, :email, :phone, :password_hash, :role, :district, :profile_image, :is_verified, NOW())
     ");
 
     $insertStmt->execute([
@@ -135,6 +147,7 @@ try {
     ]);
 
     $newUserId = (int) $pdo->lastInsertId();
+    $pdo->commit();
 
     // Establish session immediately upon registration
     startAuthSession();
@@ -159,6 +172,9 @@ try {
     ], 201);
 
 } catch (PDOException $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log("Error in auth/register.php: " . $e->getMessage());
     sendJsonResponse([
         'success' => false,

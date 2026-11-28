@@ -50,7 +50,7 @@ function getAuthenticatedUser($pdo = null) {
         }
 
         $stmt = $pdo->prepare("
-            SELECT id, full_name, email, phone, role, district, profile_image, is_verified, created_at
+            SELECT id, full_name, email, phone, role, district, profile_image, last_login, is_verified, created_at
             FROM users
             WHERE id = :id
             LIMIT 1
@@ -67,6 +67,7 @@ function getAuthenticatedUser($pdo = null) {
                 'role' => $user['role'],
                 'district' => $user['district'],
                 'profileImage' => $user['profile_image'] ?? null,
+                'lastLogin' => $user['last_login'] ?? null,
                 'isVerified' => (bool) $user['is_verified'],
                 'createdAt' => $user['created_at']
             ];

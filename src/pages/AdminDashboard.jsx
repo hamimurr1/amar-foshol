@@ -500,6 +500,14 @@ export default function AdminDashboard() {
                                 <p className="font-bold text-slate-900">{u.fullName}</p>
                                 <p className="text-xs text-slate-500">{u.email}</p>
                                 <p className="text-xs text-slate-400">📞 {u.phone}</p>
+                                <p className="text-[10px] text-slate-400 mt-0.5">
+                                  📅 {formatDate(u.createdAt)}
+                                  {u.lastLogin && (
+                                    <span className="text-emerald-700 ml-1.5 font-medium">
+                                      • Last: {formatDate(u.lastLogin)}
+                                    </span>
+                                  )}
+                                </p>
                               </div>
                             </div>
                           </td>
