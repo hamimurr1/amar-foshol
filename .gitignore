@@ -11,6 +11,14 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*.local
+
+# User uploads (keep directory structure and security rules)
+amar-foshol-backend/uploads/products/*
+!amar-foshol-backend/uploads/products/.gitkeep
+amar-foshol-backend/uploads/profiles/*
+!amar-foshol-backend/uploads/profiles/.gitkeep
 
 # Editor directories and files
 .vscode/*

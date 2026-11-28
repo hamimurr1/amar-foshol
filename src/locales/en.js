@@ -47,6 +47,7 @@ export const en = {
     roleAdmin: "Admin",
     farmerDashboard: "Farmer Dashboard",
     buyerDashboard: "Buyer Dashboard",
+    adminDashboard: "Admin Dashboard",
     addProduct: "+ Add Product",
   },
   hero: {
@@ -522,6 +523,18 @@ export const en = {
       products: "Product Monitoring",
       orders: "Platform Orders",
     },
+    overview: {
+      farmerVerificationStatus: "Farmer Verification Status",
+      verifiedFarmersTitle: "Verified Farmer Accounts",
+      verifiedFarmersDesc: "Authorized to sell direct produce",
+      unverifiedFarmersTitle: "Unverified Farmer Accounts",
+      unverifiedFarmersDesc: "Requires credential review",
+      loginTrackingTitle: "Login Tracking & Audit Logs",
+      totalAttempts: "Total Recorded Attempts",
+      successfulLogins: "Successful Logins",
+      failedAttempts: "Failed Attempts (Blocked)",
+      systemSuperuser: "System Superuser",
+    },
     stats: {
       totalRevenue: "Gross Platform Revenue",
       totalOrders: "Total Orders",
@@ -664,6 +677,9 @@ export const en = {
     added: "Added",
     itemAddedToast: "Item added to cart",
     viewCartBtn: "View Cart",
+    farmerRoleCheckoutWarning: "You are currently logged in with a Farmer account. Placing orders requires a Buyer account.",
+    farmerRoleCheckoutHint: "Please switch to a Buyer account to complete your crop checkout.",
+    switchToBuyer: "Log In as Buyer to Checkout",
   },
   checkout: {
     title: "Checkout",

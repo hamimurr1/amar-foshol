@@ -355,15 +355,15 @@ export default function AdminDashboard() {
               {/* Farmer Verification Summary */}
               <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
                 <h3 className="text-base font-bold text-slate-900">
-                  👨‍🌾 Farmer Verification Status
+                  👨‍🌾 {t("adminDashboard.overview.farmerVerificationStatus")}
                 </h3>
                 <div className="mt-4 space-y-3">
                   <div className="flex items-center justify-between rounded-2xl bg-green-50/70 p-4">
                     <div className="flex items-center gap-3">
                       <span className="text-xl">✅</span>
                       <div>
-                        <p className="text-sm font-bold text-green-900">Verified Farmer Accounts</p>
-                        <p className="text-xs text-green-700">Authorized to sell direct produce</p>
+                        <p className="text-sm font-bold text-green-900">{t("adminDashboard.overview.verifiedFarmersTitle")}</p>
+                        <p className="text-xs text-green-700">{t("adminDashboard.overview.verifiedFarmersDesc")}</p>
                       </div>
                     </div>
                     <span className="text-xl font-black text-green-900">
@@ -375,8 +375,8 @@ export default function AdminDashboard() {
                     <div className="flex items-center gap-3">
                       <span className="text-xl">⏳</span>
                       <div>
-                        <p className="text-sm font-bold text-amber-900">Unverified Farmer Accounts</p>
-                        <p className="text-xs text-amber-700">Requires credential review</p>
+                        <p className="text-sm font-bold text-amber-900">{t("adminDashboard.overview.unverifiedFarmersTitle")}</p>
+                        <p className="text-xs text-amber-700">{t("adminDashboard.overview.unverifiedFarmersDesc")}</p>
                       </div>
                     </div>
                     <span className="text-xl font-black text-amber-900">
@@ -389,23 +389,23 @@ export default function AdminDashboard() {
               {/* Login Tracking & Security Audit */}
               <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
                 <h3 className="text-base font-bold text-slate-900">
-                  🔐 Login Tracking & Audit Logs
+                  🔐 {t("adminDashboard.overview.loginTrackingTitle")}
                 </h3>
                 <div className="mt-4 space-y-3">
                   <div className="flex items-center justify-between rounded-2xl bg-slate-50 p-4">
-                    <span className="text-sm font-medium text-slate-600">Total Recorded Attempts</span>
+                    <span className="text-sm font-medium text-slate-600">{t("adminDashboard.overview.totalAttempts")}</span>
                     <span className="text-lg font-black text-slate-900">
                       {formatNumber(stats.logs.total)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between rounded-2xl bg-emerald-50/70 p-4">
-                    <span className="text-sm font-semibold text-emerald-800">Successful Logins</span>
+                    <span className="text-sm font-semibold text-emerald-800">{t("adminDashboard.overview.successfulLogins")}</span>
                     <span className="text-lg font-black text-emerald-900">
                       {formatNumber(stats.logs.successful)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between rounded-2xl bg-rose-50/70 p-4">
-                    <span className="text-sm font-semibold text-rose-800">Failed Attempts (Blocked)</span>
+                    <span className="text-sm font-semibold text-rose-800">{t("adminDashboard.overview.failedAttempts")}</span>
                     <span className="text-lg font-black text-rose-900">
                       {formatNumber(stats.logs.failed)}
                     </span>
@@ -534,7 +534,7 @@ export default function AdminDashboard() {
                             {u.role === "buyer" && (
                               <span>🛒 {formatNumber(u.orderCount)} {t("adminDashboard.users.ordersCount")}</span>
                             )}
-                            {u.role === "admin" && <span>🛡️ System Superuser</span>}
+                            {u.role === "admin" && <span>🛡️ {t("adminDashboard.overview.systemSuperuser")}</span>}
                           </td>
                           <td className="px-4 py-4">
                             <span
@@ -633,7 +633,7 @@ export default function AdminDashboard() {
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-3">
                               <img
-                                src={p.image}
+                                src={getImageUrl(p.image, "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
                                 alt={p.name}
                                 className="h-12 w-12 rounded-xl object-cover shadow-sm"
                               />

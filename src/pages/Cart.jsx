@@ -2,19 +2,31 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
+import { getImageUrl } from "../services/api";
 
 export default function Cart() {
   const { cart, updateQuantity, removeFromCart, clearCart, subtotal, totalSavings, totalItemCount } = useCart();
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const { t, formatPrice, formatNumber } = useLanguage();
   const navigate = useNavigate();
 
+  const isBuyer = user?.role === "buyer";
+
   const handleCheckoutClick = () => {
     if (!isAuthenticated) {
-      navigate("/login?redirect=/checkout");
+      navigate("/login?redirect=/checkout", { state: { from: { pathname: "/checkout" } } });
+      return;
+    }
+    if (!isBuyer) {
+      handleSwitchToBuyer();
       return;
     }
     navigate("/checkout");
+  };
+
+  const handleSwitchToBuyer = async () => {
+    await logout();
+    navigate("/login?redirect=/checkout", { state: { from: { pathname: "/checkout" } } });
   };
 
   return (
@@ -49,6 +61,30 @@ export default function Cart() {
             </button>
           )}
         </div>
+
+        {/* Role Notice if logged in as Farmer or Admin */}
+        {isAuthenticated && !isBuyer && (
+          <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">👨‍🌾</span>
+              <div>
+                <p className="text-sm font-bold">
+                  {t("cart.farmerRoleCheckoutWarning")}
+                </p>
+                <p className="text-xs text-amber-700">
+                  {t("cart.farmerRoleCheckoutHint")}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleSwitchToBuyer}
+              className="shrink-0 rounded-xl bg-amber-700 px-4 py-2 text-xs font-bold text-white hover:bg-amber-800 transition"
+            >
+              {t("cart.switchToBuyer")} →
+            </button>
+          </div>
+        )}
 
         {/* EMPTY STATE */}
         {cart.length === 0 ? (
@@ -96,7 +132,7 @@ export default function Cart() {
                         {/* Product Image & Info */}
                         <div className="flex items-center gap-4">
                           <img
-                            src={item.image}
+                            src={getImageUrl(item.image, "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
                             alt={item.name}
                             className="h-20 w-20 shrink-0 rounded-2xl object-cover bg-green-50 border border-gray-100"
                           />
@@ -227,13 +263,23 @@ export default function Cart() {
                 </div>
 
                 {/* Checkout CTA */}
-                <button
-                  type="button"
-                  onClick={handleCheckoutClick}
-                  className="mt-6 w-full rounded-2xl bg-green-700 py-4 font-bold text-white shadow-lg shadow-green-700/25 transition hover:bg-green-800 active:scale-[0.99]"
-                >
-                  {t("cart.proceedToCheckout")} →
-                </button>
+                {isAuthenticated && !isBuyer ? (
+                  <button
+                    type="button"
+                    onClick={handleSwitchToBuyer}
+                    className="mt-6 w-full rounded-2xl bg-amber-700 py-4 font-bold text-white shadow-lg shadow-amber-700/25 transition hover:bg-amber-800 active:scale-[0.99]"
+                  >
+                    👤 {t("cart.switchToBuyer")} →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleCheckoutClick}
+                    className="mt-6 w-full rounded-2xl bg-green-700 py-4 font-bold text-white shadow-lg shadow-green-700/25 transition hover:bg-green-800 active:scale-[0.99]"
+                  >
+                    {t("cart.proceedToCheckout")} →
+                  </button>
+                )}
 
                 <Link
                   to="/marketplace"

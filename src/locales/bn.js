@@ -47,6 +47,7 @@ export const bn = {
     roleAdmin: "প্রশাসক",
     farmerDashboard: "কৃষক ড্যাশবোর্ড",
     buyerDashboard: "ক্রেতা ড্যাশবোর্ড",
+    adminDashboard: "অ্যাডমিন ড্যাশবোর্ড",
     addProduct: "+ ফসল যোগ করুন",
   },
   hero: {
@@ -521,6 +522,18 @@ export const bn = {
       products: "ফসল পর্যবেক্ষণ",
       orders: "প্ল্যাটফর্ম অর্ডারসমূহ",
     },
+    overview: {
+      farmerVerificationStatus: "কৃষক যাচাইকরণ অবস্থা",
+      verifiedFarmersTitle: "যাচাইকৃত কৃষক অ্যাকাউন্ট",
+      verifiedFarmersDesc: "সরাসরি ফসল বিক্রির অনুমোদিত",
+      unverifiedFarmersTitle: "অযাচাইকৃত কৃষক অ্যাকাউন্ট",
+      unverifiedFarmersDesc: "তথ্য পর্যালোচনার অপেক্ষায়",
+      loginTrackingTitle: "লগইন ট্র্যাকিং ও অডিট লগ",
+      totalAttempts: "মোট সংরক্ষিত লগইন চেষ্টা",
+      successfulLogins: "সফল লগইন",
+      failedAttempts: "ব্যর্থ চেষ্টা (সুরক্ষিত)",
+      systemSuperuser: "সিস্টেম সুপারইউজার",
+    },
     stats: {
       totalRevenue: "প্ল্যাটফর্মের মোট লেনদেন",
       totalOrders: "মোট অর্ডার",
@@ -663,6 +676,9 @@ export const bn = {
     added: "যুক্ত হয়েছে",
     itemAddedToast: "পণ্য কার্টে যুক্ত করা হয়েছে",
     viewCartBtn: "কার্ট দেখুন",
+    farmerRoleCheckoutWarning: "আপনি বর্তমানে একজন কৃষক হিসেবে লগইন আছেন। ফসল ক্রয়ের জন্য একজন ক্রেতার অ্যাকাউন্ট প্রয়োজন।",
+    farmerRoleCheckoutHint: "আপনার ফসল অর্ডার সম্পন্ন করতে অনুগ্রহ করে একজন ক্রেতা অ্যাকাউন্টে লগইন করুন।",
+    switchToBuyer: "চেকআউটের জন্য ক্রেতা হিসেবে লগইন করুন",
   },
   checkout: {
     title: "চেকআউট",

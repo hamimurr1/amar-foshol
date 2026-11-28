@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { createOrder, validateCart } from "../services/api";
+import { createOrder, validateCart, getImageUrl } from "../services/api";
 
 const BANGLADESH_DISTRICTS = [
   "Dhaka", "Gazipur", "Narayanganj", "Narsingdi", "Munshiganj", "Tangail", "Faridpur",
@@ -21,12 +21,17 @@ export default function Checkout() {
   const { t, formatPrice, formatNumber } = useLanguage();
   const navigate = useNavigate();
 
-  // Form inputs initialized from user session
-  const [buyerName, setBuyerName] = useState(user?.fullName || "");
-  const [buyerPhone, setBuyerPhone] = useState(user?.phone || "");
-  const [district, setDistrict] = useState(user?.district || "Dhaka");
+  // Form inputs initialized from user session or user override
+  const [nameInput, setNameInput] = useState("");
+  const [phoneInput, setPhoneInput] = useState("");
+  const [districtInput, setDistrictInput] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cod");
+
+  // Derived effective customer delivery fields
+  const buyerName = nameInput !== "" ? nameInput : (user?.fullName || "");
+  const buyerPhone = phoneInput !== "" ? phoneInput : (user?.phone || "");
+  const district = districtInput !== "" ? districtInput : (user?.district || "Dhaka");
 
   // Submission & Validation States
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -36,7 +41,7 @@ export default function Checkout() {
   // Protect route: require buyer auth
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      navigate("/login?redirect=/checkout");
+      navigate("/login?redirect=/checkout", { state: { from: { pathname: "/checkout" } } });
     }
   }, [authLoading, isAuthenticated, navigate]);
 
@@ -248,7 +253,7 @@ export default function Checkout() {
                       type="text"
                       required
                       value={buyerName}
-                      onChange={(e) => setBuyerName(e.target.value)}
+                      onChange={(e) => setNameInput(e.target.value)}
                       placeholder="e.g. Tanvir Ahmed"
                       className="mt-1.5 w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                     />
@@ -263,7 +268,7 @@ export default function Checkout() {
                         type="tel"
                         required
                         value={buyerPhone}
-                        onChange={(e) => setBuyerPhone(e.target.value)}
+                        onChange={(e) => setPhoneInput(e.target.value)}
                         placeholder="e.g. 01810000001"
                         className="mt-1.5 w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                       />
@@ -275,7 +280,7 @@ export default function Checkout() {
                       </label>
                       <select
                         value={district}
-                        onChange={(e) => setDistrict(e.target.value)}
+                        onChange={(e) => setDistrictInput(e.target.value)}
                         className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                       >
                         {BANGLADESH_DISTRICTS.map((dist) => (
@@ -313,51 +318,62 @@ export default function Checkout() {
                 </div>
 
                 <div className="space-y-3">
-                  {/* Option 1: Cash on Delivery (ACTIVE) */}
+                  {/* Option 1: Cash on Delivery (ACTIVE & SELECTABLE) */}
                   <label
-                    className={`flex items-start gap-4 rounded-2xl border p-4 cursor-pointer transition ${
+                    htmlFor="payment-method-cod"
+                    onClick={() => setPaymentMethod("cod")}
+                    className={`flex items-start gap-4 rounded-2xl border p-4 cursor-pointer transition select-none ${
                       paymentMethod === "cod"
-                        ? "border-green-600 bg-green-50/50 ring-2 ring-green-600/20"
-                        : "border-gray-200 hover:border-green-300"
+                        ? "border-green-600 bg-green-50/60 ring-2 ring-green-600/20 shadow-sm"
+                        : "border-gray-200 hover:border-green-300 bg-white"
                     }`}
                   >
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="cod"
-                      checked={paymentMethod === "cod"}
-                      onChange={() => setPaymentMethod("cod")}
-                      className="mt-1 h-4 w-4 text-green-600 focus:ring-green-500"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900">💵 {t("checkout.codTitle")}</span>
-                        <span className="rounded-full bg-green-700 px-2 py-0.5 text-[10px] font-bold text-white uppercase">
-                          {t("checkout.recommendedBadge")}
+                    <div className="pt-0.5">
+                      <input
+                        id="payment-method-cod"
+                        type="radio"
+                        name="paymentMethod"
+                        value="cod"
+                        checked={paymentMethod === "cod"}
+                        onChange={() => setPaymentMethod("cod")}
+                        className="h-4 w-4 text-green-600 focus:ring-green-500 cursor-pointer accent-green-600"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-extrabold text-slate-900 text-sm sm:text-base">
+                          💵 {t("checkout.codTitle")}
+                        </span>
+                        <span className="rounded-full bg-green-700 px-2.5 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
+                          ✓ {t("checkout.recommendedBadge") || "Active"}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-600 leading-relaxed">
                         {t("checkout.codDescription")}
                       </p>
                     </div>
                   </label>
 
-                  {/* Option 2: bKash / Nagad / Cards (DISABLED / TRANSPARENT) */}
-                  <div className="flex items-start gap-4 rounded-2xl border border-dashed border-gray-200 p-4 bg-slate-50/70 opacity-70">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      disabled
-                      className="mt-1 h-4 w-4 text-gray-400"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-slate-600">📱 bKash / Nagad / Online Cards</span>
+                  {/* Option 2: bKash / Nagad / Cards (GATEWAY IN PROGRESS) */}
+                  <div className="flex items-start gap-4 rounded-2xl border border-dashed border-gray-200 p-4 bg-slate-50/70 opacity-70 cursor-not-allowed select-none">
+                    <div className="pt-0.5">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        disabled
+                        className="h-4 w-4 text-gray-300 cursor-not-allowed"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-slate-500 text-sm">
+                          📱 bKash / Nagad / Online Cards
+                        </span>
                         <span className="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-bold">
                           {t("checkout.gatewayComingSoon")}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-slate-400">
+                      <p className="mt-1 text-xs text-slate-400 leading-relaxed">
                         {t("checkout.gatewayNote")}
                       </p>
                     </div>
@@ -383,7 +399,7 @@ export default function Checkout() {
                   {cart.map((item) => (
                     <div key={item.id} className="flex items-center gap-3 py-3">
                       <img
-                        src={item.image}
+                        src={getImageUrl(item.image, "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
                         alt={item.name}
                         className="h-12 w-12 shrink-0 rounded-xl object-cover bg-green-50 border border-gray-100"
                       />

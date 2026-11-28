@@ -365,8 +365,8 @@ if ($extFound) {
 }
 
 // TEST 12: EN/BN language switching translations check
-$enFile = file_get_contents(__DIR__ . '/locales/en.js');
-$bnFile = file_get_contents(__DIR__ . '/locales/bn.js');
+$enFile = file_get_contents(dirname(__DIR__) . '/src/locales/en.js');
+$bnFile = file_get_contents(dirname(__DIR__) . '/src/locales/bn.js');
 $keysToCheck = ['chooseImage', 'changeImage', 'removeImage', 'supportFormats', 'errorSize', 'errorType', 'productImage', 'profilePhoto', 'chooseProfilePhoto'];
 $allKeysFound = true;
 foreach ($keysToCheck as $k) {

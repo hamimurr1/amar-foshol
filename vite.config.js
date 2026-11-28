@@ -13,6 +13,10 @@ export default defineConfig({
         target: 'http://localhost/amar-foshol-backend',
         changeOrigin: true,
       },
+      '/uploads': {
+        target: 'http://localhost/amar-foshol-backend',
+        changeOrigin: true,
+      },
     },
   },
 })

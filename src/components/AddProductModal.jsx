@@ -53,9 +53,12 @@ function ProductFormContent({
       return;
     }
 
-    // Validate file type
+    // Validate file type (handling both MIME types and extension fallbacks for jpg/jpeg/png/webp)
     const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-    if (!allowedTypes.includes(file.type)) {
+    const ext = file.name.split(".").pop()?.toLowerCase();
+    const isAllowedExt = ["jpg", "jpeg", "png", "webp"].includes(ext);
+
+    if (!allowedTypes.includes(file.type) && !isAllowedExt) {
       setErrorMessage(t("upload.errorType") || "Only JPG, PNG, and WEBP formats are supported.");
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;

@@ -24,10 +24,30 @@ export function CartProvider({ children }) {
     }
   });
 
-  // Current active cart for the authenticated user or guest
+  // Current active cart for the authenticated user or guest.
+  // If user is authenticated and has pre-login guest items, seamlessly merge them.
   const cart = useMemo(() => {
-    return cartStore[storageKey] || [];
-  }, [cartStore, storageKey]);
+    const activeCart = cartStore[storageKey] || [];
+    if (isAuthenticated && user?.id && cartStore["guest"]?.length > 0) {
+      const merged = [...activeCart];
+      for (const guestItem of cartStore["guest"]) {
+        const existingIdx = merged.findIndex(
+          (item) => String(item.id) === String(guestItem.id) || String(item.productId) === String(guestItem.id)
+        );
+        if (existingIdx > -1) {
+          const maxStock = guestItem.stock || 9999;
+          merged[existingIdx] = {
+            ...merged[existingIdx],
+            quantity: Math.min(merged[existingIdx].quantity + guestItem.quantity, maxStock),
+          };
+        } else {
+          merged.push({ ...guestItem });
+        }
+      }
+      return merged;
+    }
+    return activeCart;
+  }, [cartStore, storageKey, isAuthenticated, user?.id]);
 
   // Toast / notification state for UI feedback
   const [cartToast, setCartToast] = useState(null);
@@ -182,6 +202,7 @@ export function CartProvider({ children }) {
     setCartStore((prevStore) => ({
       ...prevStore,
       [storageKey]: [],
+      guest: [],
     }));
   }, [storageKey]);
 

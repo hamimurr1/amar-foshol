@@ -632,7 +632,7 @@ export default function FarmerDashboard() {
                     >
                       <div className="flex items-start gap-3">
                         <img
-                          src={order.productImage}
+                          src={getImageUrl(order.productImage, "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
                           alt={order.productName}
                           className="h-12 w-12 rounded-xl object-cover border border-stone-200"
                         />
@@ -749,7 +749,7 @@ export default function FarmerDashboard() {
                       >
                         <div className="flex items-center gap-3">
                           <img
-                            src={order.productImage}
+                            src={getImageUrl(order.productImage, "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
                             alt={order.productName}
                             className="h-10 w-10 rounded-xl object-cover border border-stone-100 bg-stone-50"
                           />
@@ -1217,7 +1217,7 @@ export default function FarmerDashboard() {
                         {/* Product Detail (7 cols) */}
                         <div className="md:col-span-7 flex items-center gap-3.5">
                           <img
-                            src={order.productImage}
+                            src={getImageUrl(order.productImage, "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
                             alt={order.productName}
                             className="h-16 w-16 shrink-0 rounded-xl object-cover border border-stone-200 bg-stone-50"
                           />
@@ -1478,7 +1478,7 @@ export default function FarmerDashboard() {
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2.5">
                               <img
-                                src={order.productImage}
+                                src={getImageUrl(order.productImage, "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
                                 alt={order.productName}
                                 className="h-9 w-9 rounded-lg object-cover border border-stone-100"
                               />

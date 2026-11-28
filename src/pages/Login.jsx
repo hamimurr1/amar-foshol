@@ -53,9 +53,12 @@ export default function Login() {
         password,
       });
 
-      // Role-based or intended redirect
-      if (location.state?.from?.pathname) {
-        navigate(location.state.from.pathname, { replace: true });
+      // Role-based or intended redirect (support both React Router state and query param redirect)
+      const searchParams = new URLSearchParams(location.search);
+      const redirectUrl = location.state?.from?.pathname || searchParams.get("redirect");
+
+      if (redirectUrl) {
+        navigate(redirectUrl, { replace: true });
       } else if (authenticatedUser?.role === "admin") {
         navigate("/admin/dashboard", { replace: true });
       } else if (authenticatedUser?.role === "farmer") {

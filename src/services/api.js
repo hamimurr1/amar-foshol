@@ -3,13 +3,19 @@
  * Centralized async helper for backend communication with error handling and response parsing.
  */
 
-// Use relative URL when in browser so Vite proxy (/api -> backend) or production same-origin handles it
+// Use configured backend base URL, or default to '' so Vite proxy (/api, /uploads -> Apache) or production same-origin handles it
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 /**
  * Resolves a product or profile image path or URL into a displayable browser URL.
- * Supports full external URLs (http://, https://, data:), relative backend paths (uploads/...),
- * and fallback default images.
+ * Supports:
+ *  - Full absolute URLs (http://, https://, data:, blob:) -> returned as-is
+ *  - Backend relative paths ('uploads/products/...', 'uploads/profiles/...')
+ *  - Paths with or without leading slash ('/uploads/...')
+ *  - Fallback image placeholder when empty or invalid
+ *
+ * In development, Vite proxies '/uploads' -> 'http://localhost/amar-foshol-backend/uploads'.
+ * When VITE_API_BASE_URL is explicitly set (e.g., in standalone production build), it prefixes it cleanly.
  *
  * @param {string|null|undefined} path - Stored image URL or relative path
  * @param {string} fallback - Fallback URL if path is empty
@@ -28,9 +34,17 @@ export function getImageUrl(path, fallback = '') {
   ) {
     return cleanPath;
   }
-  // Strip leading slash if present
+
+  // Normalize relative path: remove any leading slash
   const relative = cleanPath.startsWith('/') ? cleanPath.slice(1) : cleanPath;
-  return `${API_BASE_URL}/${relative}`;
+
+  if (API_BASE_URL) {
+    const base = API_BASE_URL.endsWith('/') ? API_BASE_URL.slice(0, -1) : API_BASE_URL;
+    return `${base}/${relative}`;
+  }
+
+  // If no base URL is set, return relative path with leading slash so Vite proxy or web root catches it
+  return `/${relative}`;
 }
 
 /**

@@ -34,7 +34,11 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   if (allowedRoles) {
     const roles = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
     if (!roles.includes(user.role)) {
-      // If role mismatch, redirect to home or marketplace
+      // If role mismatch on checkout, redirect to cart with notice
+      if (location.pathname === "/checkout") {
+        return <Navigate to="/cart?notice=buyer_required" replace />;
+      }
+      // If general role mismatch, redirect to home or marketplace
       return <Navigate to="/marketplace" replace />;
     }
   }
