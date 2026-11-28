@@ -4,7 +4,7 @@ import ProductModal from "../components/ProductModal";
 import AddProductModal from "../components/AddProductModal";
 import { useLanguage } from "../context/LanguageContext";
 import { useCart } from "../context/CartContext";
-import { fetchCategories, fetchProducts } from "../services/api";
+import { fetchCategories, fetchProducts, getImageUrl } from "../services/api";
 
 // AmarFoshol Agricultural Marketplace Page (Powered by Real MySQL Backend)
 export default function Marketplace() {
@@ -365,7 +365,7 @@ export default function Marketplace() {
                   {/* Product Image & Badges */}
                   <div className="relative h-56 overflow-hidden bg-green-50">
                     <img
-                      src={product.image}
+                      src={getImageUrl(product.image, "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
                       alt={product.name}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

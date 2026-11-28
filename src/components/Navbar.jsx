@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { getImageUrl } from "../services/api";
 
 // Top navigation bar with active route highlighting, language switcher, role-based controls, and mobile drawer
 export default function Navbar() {
@@ -84,6 +85,19 @@ export default function Navbar() {
           </Link>
 
           {/* Role-Specific Navigation Links */}
+          {isAuthenticated && user?.role === "admin" && (
+            <Link
+              to="/admin/dashboard"
+              className={`rounded-lg border px-4 py-2 font-medium shadow-sm transition-all duration-300 ${
+                currentPath === "/admin/dashboard"
+                  ? "border-purple-400 bg-purple-50 font-bold text-purple-900"
+                  : "border-purple-200 text-slate-700 hover:border-purple-400 hover:bg-purple-50 hover:text-purple-900 hover:shadow-md"
+              }`}
+            >
+              🛡️ {t("navbar.adminDashboard") || "Admin"}
+            </Link>
+          )}
+
           {isAuthenticated && user?.role === "farmer" && (
             <Link
               to="/farmer/dashboard"
@@ -198,7 +212,15 @@ export default function Navbar() {
                 to={user?.role === "farmer" ? "/farmer/dashboard" : user?.role === "buyer" ? "/buyer/dashboard" : "/marketplace"}
                 className="flex items-center gap-2 rounded-xl border border-gray-200 bg-slate-50 px-3 py-1.5 shadow-sm transition hover:border-green-300 hover:bg-green-50/50"
               >
-                <span className="text-lg">{roleEmoji}</span>
+                {user?.profileImage ? (
+                  <img
+                    src={getImageUrl(user.profileImage)}
+                    alt={userName}
+                    className="h-7 w-7 rounded-full object-cover ring-1 ring-green-600/30"
+                  />
+                ) : (
+                  <span className="text-lg">{roleEmoji}</span>
+                )}
                 <div className="flex flex-col text-left">
                   <span className="max-w-[130px] truncate text-xs font-bold text-slate-800">
                     {userName}
@@ -324,7 +346,15 @@ export default function Navbar() {
             {isAuthenticated && user && (
               <div className="mb-3 flex items-center justify-between rounded-xl border border-gray-100 bg-slate-50 p-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-2xl">{roleEmoji}</span>
+                  {user?.profileImage ? (
+                    <img
+                      src={getImageUrl(user.profileImage)}
+                      alt={userName}
+                      className="h-10 w-10 rounded-full object-cover ring-2 ring-green-600/30"
+                    />
+                  ) : (
+                    <span className="text-2xl">{roleEmoji}</span>
+                  )}
                   <div>
                     <div className="font-bold text-slate-900">{userName}</div>
                     <div className="text-xs text-slate-500">{user.email}</div>
@@ -380,6 +410,20 @@ export default function Navbar() {
             </Link>
 
             {/* Mobile Role Dashboard Links */}
+            {isAuthenticated && user?.role === "admin" && (
+              <Link
+                to="/admin/dashboard"
+                onClick={() => setMenuOpen(false)}
+                className={`rounded-lg px-4 py-3 font-medium transition-all duration-300 ${
+                  currentPath === "/admin/dashboard"
+                    ? "bg-purple-100 font-bold text-purple-900"
+                    : "text-slate-700 hover:bg-purple-50 hover:text-purple-900"
+                }`}
+              >
+                🛡️ {t("navbar.adminDashboard") || "Admin"}
+              </Link>
+            )}
+
             {isAuthenticated && user?.role === "farmer" && (
               <Link
                 to="/farmer/dashboard"

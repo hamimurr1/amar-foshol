@@ -1,0 +1,8 @@
+# Deny execution of scripts in upload directories
+<FilesMatch "(?i)\.(php|phtml|php3|php4|php5|php7|phps|phar|inc|pl|py|cgi|sh|exe|asp|aspx)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Prevent directory indexing
+Options -Indexes

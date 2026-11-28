@@ -35,6 +35,7 @@ import {
   deleteFarmerProduct,
   fetchFarmerOrders,
   updateFarmerOrderStatus,
+  getImageUrl,
 } from "../services/api";
 
 export default function FarmerDashboard() {
@@ -268,8 +269,16 @@ export default function FarmerDashboard() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             {/* Farmer Profile Info */}
             <div className="flex items-center gap-4">
-              <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EBE1D1] text-2xl font-black text-[#41644A] shadow-inner ring-2 ring-[#41644A]/10">
-                {user?.fullName ? user.fullName.charAt(0).toUpperCase() : "👨‍🌾"}
+              <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#EBE1D1] text-2xl font-black text-[#41644A] shadow-inner ring-2 ring-[#41644A]/10">
+                {user?.profileImage ? (
+                  <img
+                    src={getImageUrl(user.profileImage)}
+                    alt={user?.fullName || "Farmer"}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  user?.fullName ? user.fullName.charAt(0).toUpperCase() : "👨‍🌾"
+                )}
                 <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 ring-2 ring-white">
                   <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
                 </span>
@@ -704,7 +713,22 @@ export default function FarmerDashboard() {
                 </button>
               </div>
 
-              {orders.length === 0 ? (
+              {loading ? (
+                <div className="divide-y divide-stone-100">
+                  {[1, 2, 3].map((n) => (
+                    <div key={n} className="flex items-center justify-between py-3.5 animate-pulse">
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-xl bg-stone-200" />
+                        <div className="space-y-1.5">
+                          <div className="h-3.5 w-32 bg-stone-200 rounded" />
+                          <div className="h-2.5 w-24 bg-stone-100 rounded" />
+                        </div>
+                      </div>
+                      <div className="h-4 w-16 bg-stone-200 rounded" />
+                    </div>
+                  ))}
+                </div>
+              ) : orders.length === 0 ? (
                 <div className="py-10 text-center text-slate-400">
                   <PackageIcon className="mx-auto w-10 h-10 text-stone-300" />
                   <p className="mt-2 text-xs font-semibold text-slate-600">
@@ -842,7 +866,23 @@ export default function FarmerDashboard() {
             </div>
 
             {/* Products List Rendering */}
-            {filteredProducts.length === 0 ? (
+            {loading ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {[1, 2, 3, 4].map((n) => (
+                  <div
+                    key={n}
+                    className="rounded-2xl border border-stone-200/80 bg-white p-3.5 animate-pulse"
+                  >
+                    <div className="aspect-[4/3] w-full rounded-xl bg-stone-200" />
+                    <div className="mt-3 space-y-2">
+                      <div className="h-4 w-3/4 bg-stone-200 rounded" />
+                      <div className="h-4 w-1/3 bg-stone-200 rounded" />
+                      <div className="h-8 w-full bg-stone-100 rounded-lg" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : filteredProducts.length === 0 ? (
               <div className="rounded-2xl border border-stone-200/80 bg-white py-16 text-center text-slate-500 shadow-sm">
                 <CropIcon className="mx-auto w-12 h-12 text-stone-300" />
                 <h3 className="mt-3 text-base font-bold text-slate-800">
@@ -876,7 +916,7 @@ export default function FarmerDashboard() {
                         {/* Image & Stock Badge */}
                         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-stone-100">
                           <img
-                            src={prod.image}
+                            src={getImageUrl(prod.image, "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
                             alt={prod.name}
                             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                           />
@@ -995,7 +1035,7 @@ export default function FarmerDashboard() {
                           <td className="px-5 py-3">
                             <div className="flex items-center gap-3">
                               <img
-                                src={prod.image}
+                                src={getImageUrl(prod.image, "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
                                 alt={prod.name}
                                 className="h-10 w-10 rounded-xl object-cover border border-stone-100"
                               />
@@ -1092,7 +1132,28 @@ export default function FarmerDashboard() {
             </div>
 
             {/* Orders Cards List */}
-            {orders.length === 0 ? (
+            {loading ? (
+              <div className="space-y-3.5">
+                {[1, 2, 3].map((n) => (
+                  <div
+                    key={n}
+                    className="rounded-2xl border border-stone-200/80 bg-white p-5 animate-pulse"
+                  >
+                    <div className="flex justify-between border-b border-stone-100 pb-3">
+                      <div className="h-4 w-28 bg-stone-200 rounded" />
+                      <div className="h-4 w-20 bg-stone-200 rounded" />
+                    </div>
+                    <div className="mt-4 flex items-center gap-3.5">
+                      <div className="h-16 w-16 rounded-xl bg-stone-200" />
+                      <div className="space-y-2 flex-1">
+                        <div className="h-4 w-1/3 bg-stone-200 rounded" />
+                        <div className="h-3 w-1/4 bg-stone-100 rounded" />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : orders.length === 0 ? (
               <div className="rounded-2xl border border-stone-200/80 bg-white py-16 text-center text-slate-500 shadow-sm">
                 <PackageIcon className="mx-auto w-12 h-12 text-stone-300" />
                 <h3 className="mt-3 text-base font-bold text-slate-800">

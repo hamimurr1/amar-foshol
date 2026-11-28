@@ -56,6 +56,8 @@ export default function Login() {
       // Role-based or intended redirect
       if (location.state?.from?.pathname) {
         navigate(location.state.from.pathname, { replace: true });
+      } else if (authenticatedUser?.role === "admin") {
+        navigate("/admin/dashboard", { replace: true });
       } else if (authenticatedUser?.role === "farmer") {
         navigate("/farmer/dashboard", { replace: true });
       } else if (authenticatedUser?.role === "buyer") {

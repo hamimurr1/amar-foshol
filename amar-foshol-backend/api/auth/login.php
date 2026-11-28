@@ -43,7 +43,7 @@ try {
 
     // Check user by email or phone (using distinct named parameters for PDO emulate_prepares=false)
     $stmt = $pdo->prepare("
-        SELECT id, full_name, email, phone, password_hash, role, district, is_verified, created_at
+        SELECT id, full_name, email, phone, password_hash, role, district, profile_image, is_verified, created_at
         FROM users
         WHERE email = :email_param OR phone = :phone_param
         LIMIT 1
@@ -79,6 +79,7 @@ try {
         'phone' => $user['phone'],
         'role' => $user['role'],
         'district' => $user['district'],
+        'profileImage' => $user['profile_image'] ?? null,
         'isVerified' => (bool) $user['is_verified'],
         'createdAt' => $user['created_at']
     ];

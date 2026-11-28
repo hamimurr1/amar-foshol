@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { categories } from "../data/categories";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
+import { uploadProductImage, getImageUrl } from "../services/api";
 
 // Inner form component with its own local states keyed by product ID
 function ProductFormContent({
@@ -36,6 +37,41 @@ function ProductFormContent({
   const [location, setLocation] = useState(editingProduct?.location || user?.district || "");
   const [description, setDescription] = useState(editingProduct?.description || "");
   const [image, setImage] = useState(editingProduct?.image || "");
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(editingProduct?.image ? getImageUrl(editingProduct.image) : "");
+  const fileInputRef = useRef(null);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate size (5 MB limit)
+    const maxBytes = 5 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setErrorMessage(t("upload.errorSize") || "File size must not exceed 5 MB.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    // Validate file type
+    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      setErrorMessage(t("upload.errorType") || "Only JPG, PNG, and WEBP formats are supported.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    setErrorMessage("");
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const handleRemoveImage = () => {
+    setImageFile(null);
+    setImagePreview("");
+    setImage("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   const [errorMessage, setErrorMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
@@ -85,6 +121,20 @@ function ProductFormContent({
     setLoading(true);
 
     try {
+      let finalImageUrl = image.trim();
+
+      // If user selected a local file, upload it to the backend first
+      if (imageFile) {
+        const uploadResult = await uploadProductImage(imageFile);
+        finalImageUrl = uploadResult.imageUrl;
+        setImage(finalImageUrl);
+      }
+
+      payload.image =
+        finalImageUrl ||
+        editingProduct?.image ||
+        "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80";
+
       if (editingProduct && onSaveProduct) {
         await onSaveProduct(payload);
       } else if (onSaveProduct) {
@@ -278,17 +328,67 @@ function ProductFormContent({
             />
           </div>
 
-          {/* Image URL */}
+          {/* Image Upload Area */}
           <div>
             <label className="block text-xs font-bold text-slate-700">
-              {t("addProductModal.imageUrl")}
+              {t("addProductModal.productImage") || "Product Image"}
             </label>
+
+            {imagePreview ? (
+              <div className="mt-1.5 relative overflow-hidden rounded-2xl border border-stone-200 bg-stone-50 p-2.5">
+                <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-stone-100">
+                  <img
+                    src={imagePreview}
+                    alt="Preview"
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white shadow-md transition hover:bg-red-700"
+                    title={t("upload.removeImage") || "Remove Image"}
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="mt-2 flex items-center justify-between text-xs text-slate-600">
+                  <span className="truncate max-w-[200px] font-medium">
+                    {imageFile ? imageFile.name : (image ? image.split("/").pop() : "Current Image")}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="font-bold text-green-700 hover:text-green-800 hover:underline"
+                  >
+                    {t("upload.changeImage") || "Change Image"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50/60 p-5 text-center transition hover:border-green-500 hover:bg-green-50/30"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <p className="mt-2 text-xs font-bold text-slate-700">
+                  {t("upload.chooseImage") || "Choose Image / Upload Photo"}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  {t("upload.supportFormats") || "JPG, PNG, or WEBP (Max 5 MB)"}
+                </p>
+              </div>
+            )}
+
             <input
-              type="url"
-              value={image}
-              onChange={(e) => setImage(e.target.value)}
-              placeholder={t("addProductModal.imagePlaceholder")}
-              className="mt-1 w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100"
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleFileChange}
+              className="hidden"
             />
           </div>
 

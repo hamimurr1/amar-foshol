@@ -7,6 +7,33 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 /**
+ * Resolves a product or profile image path or URL into a displayable browser URL.
+ * Supports full external URLs (http://, https://, data:), relative backend paths (uploads/...),
+ * and fallback default images.
+ *
+ * @param {string|null|undefined} path - Stored image URL or relative path
+ * @param {string} fallback - Fallback URL if path is empty
+ * @returns {string} Fully resolvable URL
+ */
+export function getImageUrl(path, fallback = '') {
+  if (!path || typeof path !== 'string' || path.trim() === '') {
+    return fallback;
+  }
+  const cleanPath = path.trim();
+  if (
+    cleanPath.startsWith('http://') ||
+    cleanPath.startsWith('https://') ||
+    cleanPath.startsWith('data:') ||
+    cleanPath.startsWith('blob:')
+  ) {
+    return cleanPath;
+  }
+  // Strip leading slash if present
+  const relative = cleanPath.startsWith('/') ? cleanPath.slice(1) : cleanPath;
+  return `${API_BASE_URL}/${relative}`;
+}
+
+/**
  * Standard request wrapper with error handling and credentials inclusion
  * @param {string} endpoint - API path (e.g. '/api/products/get.php')
  * @param {object} options - Fetch options
@@ -323,4 +350,151 @@ export async function validateCart(items) {
     body: JSON.stringify({ items }),
   });
   return response.data;
+}
+
+/* =========================================================================
+   Admin Dashboard API Services
+   ========================================================================= */
+
+/**
+ * Fetch platform-wide analytics and system health metrics for administrators
+ * @returns {Promise<object>}
+ */
+export async function fetchAdminStats() {
+  const response = await apiRequest('/api/admin/stats.php');
+  return response.data || {};
+}
+
+/**
+ * Fetch platform user accounts with search, role, and verification filters
+ * @param {object} params - { search, role, verified }
+ * @returns {Promise<Array>}
+ */
+export async function fetchAdminUsers({ search = '', role = '', verified = '' } = {}) {
+  const queryParams = new URLSearchParams();
+  if (search && search.trim() !== '') queryParams.append('search', search.trim());
+  if (role && role !== 'All') queryParams.append('role', role);
+  if (verified && verified !== 'All') queryParams.append('verified', verified);
+  const queryString = queryParams.toString();
+  const endpoint = `/api/admin/users/get.php${queryString ? `?${queryString}` : ''}`;
+  const response = await apiRequest(endpoint);
+  return response.data || [];
+}
+
+/**
+ * Toggle user verification status
+ * @param {object} payload - { userId, isVerified }
+ * @returns {Promise<object>}
+ */
+export async function toggleUserVerification({ userId, isVerified }) {
+  const response = await apiRequest('/api/admin/users/verify.php', {
+    method: 'POST',
+    body: JSON.stringify({ userId, isVerified }),
+  });
+  return response.data;
+}
+
+/**
+ * Fetch platform-wide products with farmer information, stock, and category filters
+ * @param {object} params - { search, category, stock }
+ * @returns {Promise<Array>}
+ */
+export async function fetchAdminProducts({ search = '', category = '', stock = '' } = {}) {
+  const queryParams = new URLSearchParams();
+  if (search && search.trim() !== '') queryParams.append('search', search.trim());
+  if (category && category !== 'All') queryParams.append('category', category);
+  if (stock && stock !== 'All') queryParams.append('stock', stock);
+  const queryString = queryParams.toString();
+  const endpoint = `/api/admin/products/get.php${queryString ? `?${queryString}` : ''}`;
+  const response = await apiRequest(endpoint);
+  return response.data || [];
+}
+
+/**
+ * Fetch platform-wide customer orders and itemized records for administration
+ * @param {object} params - { search, status }
+ * @returns {Promise<Array>}
+ */
+export async function fetchAdminOrders({ search = '', status = '' } = {}) {
+  const queryParams = new URLSearchParams();
+  if (search && search.trim() !== '') queryParams.append('search', search.trim());
+  if (status && status !== 'All') queryParams.append('status', status);
+  const queryString = queryParams.toString();
+  const endpoint = `/api/admin/orders/get.php${queryString ? `?${queryString}` : ''}`;
+  const response = await apiRequest(endpoint);
+  return response.data || [];
+}
+
+/* =========================================================================
+   Image Upload API Services
+   ========================================================================= */
+
+/**
+ * Upload a product crop image for authenticated farmers
+ * @param {File} file - Browser File object
+ * @returns {Promise<object>} { imageUrl, fileName, originalName, size, mimeType }
+ */
+export async function uploadProductImage(file) {
+  const formData = new FormData();
+  formData.append('image', file);
+
+  const url = `${API_BASE_URL}/api/upload/product-image.php`;
+  const response = await fetch(url, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      Accept: 'application/json',
+    },
+    body: formData,
+  });
+
+  const contentType = response.headers.get('content-type');
+  let data;
+  if (contentType && contentType.includes('application/json')) {
+    data = await response.json();
+  } else {
+    const text = await response.text();
+    throw new Error(text || `Upload failed with status ${response.status}`);
+  }
+
+  if (!response.ok || (data && data.success === false)) {
+    throw new Error((data && data.message) || 'Failed to upload product image.');
+  }
+
+  return data.data;
+}
+
+/**
+ * Upload a profile photo during registration or profile update
+ * @param {File} file - Browser File object
+ * @returns {Promise<object>} { imageUrl, profileImage, fileName, originalName, size, mimeType }
+ */
+export async function uploadProfileImage(file) {
+  const formData = new FormData();
+  formData.append('photo', file);
+
+  const url = `${API_BASE_URL}/api/upload/profile-image.php`;
+  const response = await fetch(url, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      Accept: 'application/json',
+    },
+    body: formData,
+  });
+
+  const contentType = response.headers.get('content-type');
+  let data;
+  if (contentType && contentType.includes('application/json')) {
+    data = await response.json();
+  } else {
+    const text = await response.text();
+    throw new Error(text || `Upload failed with status ${response.status}`);
+  }
+
+  if (!response.ok || (data && data.success === false)) {
+    throw new Error((data && data.message) || 'Failed to upload profile photo.');
+  }
+
+  return data.data;
 }

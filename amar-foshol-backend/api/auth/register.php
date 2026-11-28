@@ -27,6 +27,36 @@ $password = $body['password'] ?? '';
 $confirmPassword = $body['confirmPassword'] ?? $body['confirm_password'] ?? '';
 $role = strtolower(trim($body['role'] ?? 'buyer'));
 $district = trim($body['district'] ?? '');
+$profileImage = trim($body['profileImage'] ?? $body['profile_image'] ?? '');
+
+// Handle direct multipart profile photo upload during registration if provided
+if (!empty($_FILES['photo']) || !empty($_FILES['profile_image']) || !empty($_FILES['image'])) {
+    $uploadedFile = $_FILES['photo'] ?? ($_FILES['profile_image'] ?? $_FILES['image']);
+    if (isset($uploadedFile['error']) && $uploadedFile['error'] === UPLOAD_ERR_OK) {
+        $maxBytes = 5 * 1024 * 1024;
+        if ($uploadedFile['size'] <= $maxBytes) {
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mimeType = $finfo->file($uploadedFile['tmp_name']);
+            $allowedMimes = [
+                'image/jpeg' => 'jpg',
+                'image/jpg'  => 'jpg',
+                'image/png'  => 'png',
+                'image/webp' => 'webp'
+            ];
+            if (isset($allowedMimes[$mimeType])) {
+                $ext = $allowedMimes[$mimeType];
+                $uName = 'user_' . bin2hex(random_bytes(8)) . '_' . time() . '.' . $ext;
+                $uDir = realpath(__DIR__ . '/../../uploads/profiles') ?: (__DIR__ . '/../../uploads/profiles');
+                if (!is_dir($uDir)) {
+                    mkdir($uDir, 0755, true);
+                }
+                if (move_uploaded_file($uploadedFile['tmp_name'], $uDir . DIRECTORY_SEPARATOR . $uName)) {
+                    $profileImage = 'uploads/profiles/' . $uName;
+                }
+            }
+        }
+    }
+}
 
 // Validation
 if ($fullName === '') {
@@ -89,8 +119,8 @@ try {
 
     // Insert user
     $insertStmt = $pdo->prepare("
-        INSERT INTO users (full_name, email, phone, password_hash, role, district, is_verified)
-        VALUES (:full_name, :email, :phone, :password_hash, :role, :district, :is_verified)
+        INSERT INTO users (full_name, email, phone, password_hash, role, district, profile_image, is_verified)
+        VALUES (:full_name, :email, :phone, :password_hash, :role, :district, :profile_image, :is_verified)
     ");
 
     $insertStmt->execute([
@@ -100,6 +130,7 @@ try {
         'password_hash' => $passwordHash,
         'role' => $role,
         'district' => $district !== '' ? $district : null,
+        'profile_image' => $profileImage !== '' ? $profileImage : null,
         'is_verified' => 0
     ]);
 
@@ -117,6 +148,7 @@ try {
         'phone' => $phone,
         'role' => $role,
         'district' => $district,
+        'profileImage' => $profileImage !== '' ? $profileImage : null,
         'isVerified' => false
     ];
 

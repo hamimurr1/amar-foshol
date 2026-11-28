@@ -14,6 +14,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import FarmerDashboard from "./pages/FarmerDashboard";
 import BuyerDashboard from "./pages/BuyerDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 import NotFound from "./pages/NotFound";
 
 // Helper component to resolve /dashboard based on current user role
@@ -21,6 +22,7 @@ function DashboardRedirect() {
   const { user, isAuthenticated, loading } = useAuth();
   if (loading) return null;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (user?.role === "admin") return <Navigate to="/admin/dashboard" replace />;
   if (user?.role === "farmer") return <Navigate to="/farmer/dashboard" replace />;
   if (user?.role === "buyer") return <Navigate to="/buyer/dashboard" replace />;
   return <Navigate to="/marketplace" replace />;
@@ -74,6 +76,16 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={["buyer"]}>
                     <BuyerDashboard />
+                  </ProtectedRoute>
+                }
+              />
+
+              {/* Admin Protected Dashboard */}
+              <Route
+                path="/admin/dashboard"
+                element={
+                  <ProtectedRoute allowedRoles={["admin"]}>
+                    <AdminDashboard />
                   </ProtectedRoute>
                 }
               />

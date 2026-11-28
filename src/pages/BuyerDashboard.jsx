@@ -20,7 +20,7 @@ import {
   TrendingUpIcon,
   RefreshIcon,
 } from "../components/DashboardIcons";
-import { fetchBuyerStats, fetchBuyerOrders, cancelBuyerOrder } from "../services/api";
+import { fetchBuyerStats, fetchBuyerOrders, cancelBuyerOrder, getImageUrl } from "../services/api";
 
 export default function BuyerDashboard() {
   const { user } = useAuth();
@@ -197,8 +197,16 @@ export default function BuyerDashboard() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             {/* Buyer Profile Info */}
             <div className="flex items-center gap-4">
-              <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EBE1D1] text-2xl font-black text-[#41644A] shadow-inner ring-2 ring-[#41644A]/10">
-                {user?.fullName ? user.fullName.charAt(0).toUpperCase() : "🛒"}
+              <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#EBE1D1] text-2xl font-black text-[#41644A] shadow-inner ring-2 ring-[#41644A]/10">
+                {user?.profileImage ? (
+                  <img
+                    src={getImageUrl(user.profileImage)}
+                    alt={user?.fullName || "Buyer"}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  user?.fullName ? user.fullName.charAt(0).toUpperCase() : "🛒"
+                )}
                 <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 ring-2 ring-white">
                   <span className="h-1.5 w-1.5 rounded-full bg-white" />
                 </span>
@@ -588,7 +596,22 @@ export default function BuyerDashboard() {
                 </button>
               </div>
 
-              {orders.length === 0 ? (
+              {loading ? (
+                <div className="divide-y divide-stone-100">
+                  {[1, 2, 3].map((n) => (
+                    <div key={n} className="flex items-center justify-between py-3.5 animate-pulse">
+                      <div className="flex items-center gap-3">
+                        <div className="h-11 w-11 rounded-xl bg-stone-200" />
+                        <div className="space-y-1.5">
+                          <div className="h-3.5 w-32 bg-stone-200 rounded" />
+                          <div className="h-2.5 w-24 bg-stone-100 rounded" />
+                        </div>
+                      </div>
+                      <div className="h-4 w-16 bg-stone-200 rounded" />
+                    </div>
+                  ))}
+                </div>
+              ) : orders.length === 0 ? (
                 <div className="py-12 text-center text-slate-400">
                   <ShoppingBagIcon className="mx-auto w-12 h-12 text-stone-300" />
                   <p className="mt-2 text-xs font-semibold text-slate-600">
@@ -616,11 +639,10 @@ export default function BuyerDashboard() {
                       >
                         <div className="flex items-center gap-3">
                           <img
-                            src={
-                              order.productImage ||
-                              order.items?.[0]?.productImage ||
+                            src={getImageUrl(
+                              order.productImage || order.items?.[0]?.productImage,
                               "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=300&q=80"
-                            }
+                            )}
                             alt={order.productName || order.items?.[0]?.productName || "Crop"}
                             className="h-11 w-11 rounded-xl object-cover border border-stone-100 bg-stone-50"
                           />
@@ -695,7 +717,28 @@ export default function BuyerDashboard() {
             </div>
 
             {/* Orders Cards List */}
-            {orders.length === 0 ? (
+            {loading ? (
+              <div className="space-y-4">
+                {[1, 2, 3].map((n) => (
+                  <div
+                    key={n}
+                    className="rounded-2xl border border-stone-200/80 bg-white p-5 animate-pulse"
+                  >
+                    <div className="flex justify-between border-b border-stone-100 pb-3">
+                      <div className="h-4 w-28 bg-stone-200 rounded" />
+                      <div className="h-4 w-20 bg-stone-200 rounded" />
+                    </div>
+                    <div className="mt-4 flex items-center gap-3.5">
+                      <div className="h-14 w-14 rounded-2xl bg-stone-200" />
+                      <div className="space-y-2 flex-1">
+                        <div className="h-4 w-1/3 bg-stone-200 rounded" />
+                        <div className="h-3 w-1/4 bg-stone-100 rounded" />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : orders.length === 0 ? (
               <div className="rounded-2xl border border-stone-200/80 bg-white py-16 text-center text-slate-500 shadow-sm">
                 <ShoppingBagIcon className="mx-auto w-12 h-12 text-stone-300" />
                 <h3 className="mt-3 text-base font-bold text-slate-800">
@@ -807,7 +850,10 @@ export default function BuyerDashboard() {
                           >
                             <div className="flex items-center gap-3">
                               <img
-                                src={item.productImage}
+                                src={getImageUrl(
+                                  item.productImage,
+                                  "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=300&q=80"
+                                )}
                                 alt={item.productName}
                                 className="h-12 w-12 shrink-0 rounded-xl object-cover border border-stone-200 bg-stone-50"
                               />
@@ -878,7 +924,30 @@ export default function BuyerDashboard() {
            ========================================================================= */}
         {activeTab === "tracking" && (
           <div className="space-y-6">
-            {orders.length === 0 ? (
+            {loading ? (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 animate-pulse">
+                <div className="lg:col-span-4 space-y-3">
+                  <div className="h-4 w-32 bg-stone-200 rounded" />
+                  <div className="space-y-2">
+                    {[1, 2, 3].map((n) => (
+                      <div
+                        key={n}
+                        className="rounded-xl border border-stone-200/80 bg-white p-3 space-y-2"
+                      >
+                        <div className="h-3.5 w-24 bg-stone-200 rounded" />
+                        <div className="h-3 w-3/4 bg-stone-100 rounded" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="lg:col-span-8">
+                  <div className="rounded-2xl border border-stone-200/80 bg-white p-6 space-y-6">
+                    <div className="h-6 w-1/3 bg-stone-200 rounded" />
+                    <div className="h-24 w-full bg-stone-100 rounded-xl" />
+                  </div>
+                </div>
+              </div>
+            ) : orders.length === 0 ? (
               <div className="rounded-2xl border border-stone-200/80 bg-white py-16 text-center text-slate-500 shadow-sm">
                 <TruckIcon className="mx-auto w-12 h-12 text-stone-300" />
                 <h3 className="mt-3 text-base font-bold text-slate-800">
@@ -1143,8 +1212,16 @@ export default function BuyerDashboard() {
         {activeTab === "profile" && (
           <div className="mx-auto max-w-2xl rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm sm:p-8">
             <div className="flex items-center gap-4 border-b border-stone-100 pb-5">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EBE1D1] text-2xl font-black text-[#41644A] shadow-inner">
-                {user?.fullName ? user.fullName.charAt(0).toUpperCase() : "👤"}
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#EBE1D1] text-2xl font-black text-[#41644A] shadow-inner ring-2 ring-[#41644A]/10">
+                {user?.profileImage ? (
+                  <img
+                    src={getImageUrl(user.profileImage)}
+                    alt={user?.fullName || "Profile"}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  user?.fullName ? user.fullName.charAt(0).toUpperCase() : "👤"
+                )}
               </div>
               <div>
                 <h2 className="text-lg font-bold text-slate-900">

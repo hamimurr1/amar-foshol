@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
+import { uploadProfileImage } from "../services/api";
 
 // Complete Register page for AmarFoshol with real backend authentication
 export default function Register() {
@@ -19,6 +20,42 @@ export default function Register() {
 
   // Role selection state: either "farmer" or "buyer"
   const [role, setRole] = useState("farmer");
+
+  // Profile photo state
+  const [profilePhotoFile, setProfilePhotoFile] = useState(null);
+  const [profilePhotoPreview, setProfilePhotoPreview] = useState("");
+  const fileInputRef = useRef(null);
+
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate size (5 MB)
+    const maxBytes = 5 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setErrorMessage(t("upload.errorSize") || "File size must not exceed 5 MB.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    // Validate type
+    const allowed = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      setErrorMessage(t("upload.errorType") || "Only JPG, PNG, and WEBP formats are supported.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    setErrorMessage("");
+    setProfilePhotoFile(file);
+    setProfilePhotoPreview(URL.createObjectURL(file));
+  };
+
+  const handleRemovePhoto = () => {
+    setProfilePhotoFile(null);
+    setProfilePhotoPreview("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   // Show / Hide password toggle state
   const [showPassword, setShowPassword] = useState(false);
@@ -68,11 +105,18 @@ export default function Register() {
     setLoading(true);
 
     try {
+      let uploadedProfilePath = null;
+      if (profilePhotoFile) {
+        const uploadRes = await uploadProfileImage(profilePhotoFile);
+        uploadedProfilePath = uploadRes.profileImage || uploadRes.imageUrl;
+      }
+
       const user = await register({
         fullName: fullName.trim(),
         email: email.trim(),
         phone: phone.trim(),
         district: district.trim(),
+        profileImage: uploadedProfilePath,
         password,
         confirmPassword,
         role,
@@ -197,6 +241,79 @@ export default function Register() {
                     </span>
                   </button>
                 </div>
+              </div>
+
+              {/* Optional Profile Photo Upload */}
+              <div className="rounded-2xl border border-stone-200/80 bg-stone-50/50 p-4">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold text-slate-700">
+                    {t("register.profilePhoto") || "Profile Photo (Optional)"}
+                  </label>
+                  <span className="text-[11px] text-slate-500">
+                    {t("register.profilePhotoOptional") || "Optional"}
+                  </span>
+                </div>
+
+                {profilePhotoPreview ? (
+                  <div className="mt-3 flex items-center gap-4">
+                    <div className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-green-600 bg-white shadow-sm">
+                      <img
+                        src={profilePhotoPreview}
+                        alt="Profile Preview"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1 text-xs">
+                      <span className="max-w-[180px] truncate font-semibold text-slate-800">
+                        {profilePhotoFile?.name}
+                      </span>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="font-bold text-green-700 hover:underline"
+                        >
+                          {t("upload.changeImage") || "Change"}
+                        </button>
+                        <span className="text-slate-300">•</span>
+                        <button
+                          type="button"
+                          onClick={handleRemovePhoto}
+                          className="font-bold text-red-600 hover:underline"
+                        >
+                          {t("upload.removeImage") || "Remove"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className="mt-2 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-stone-300 bg-white p-3 transition hover:border-green-500 hover:bg-green-50/20"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-500">
+                      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                    </div>
+                    <div className="text-left">
+                      <p className="text-xs font-bold text-slate-800">
+                        {t("register.chooseProfilePhoto") || "Choose Profile Photo"}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {t("upload.supportFormats") || "JPG, PNG, or WEBP (Max 5 MB)"}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePhotoChange}
+                  className="hidden"
+                />
               </div>
 
               {/* Full Name */}

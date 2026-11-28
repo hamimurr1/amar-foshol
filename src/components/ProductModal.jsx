@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { getImageUrl } from "../services/api";
 
 // ProductModal shows detailed product information, available stock, and cart/checkout actions
 export default function ProductModal({ product, onClose }) {
@@ -78,7 +79,7 @@ export default function ProductModal({ product, onClose }) {
         {/* Product Image */}
         <div className="relative mb-5 h-56 overflow-hidden rounded-2xl bg-green-50 border border-gray-100">
           <img
-            src={product.image}
+            src={getImageUrl(product.image, "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
             alt={product.name}
             className="h-full w-full object-cover"
           />
