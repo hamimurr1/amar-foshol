@@ -13,7 +13,7 @@ The final development, integration, hardening, and testing phases for AmarFoshol
 | Deliverable | Location | Description | Verification Status |
 | :--- | :--- | :--- | :---: |
 | **Complete Source Code** | `C:\amar-foshol\` | Full React 19 + Vite frontend & PHP 8 backend | **Verified** |
-| **Database Export** | `C:\amar-foshol\amar_foshol_final.sql` | 92.2 KB clean SQL schema + seed data | **Verified** |
+| **Database Submission Dump** | `amar-foshol-backend/database/amar_foshol_submission_dump.sql` | Unified clean SQL schema + seed data | **Verified** |
 | **Comprehensive README** | `C:\amar-foshol\README.md` | Complete setup, architecture, endpoints & credentials | **Verified** |
 | **Technical Project Report**| `C:\amar-foshol\AmarFoshol_Final_Project_Report.md` | Architecture, schema, role portals & design | **Verified** |
 | **Testing & QA Report** | `C:\amar-foshol\AmarFoshol_Final_Testing_Report.md` | 5 automated test suites with 100% pass rate | **Verified** |
@@ -72,7 +72,7 @@ The final development, integration, hardening, and testing phases for AmarFoshol
 - **ESLint Code Quality:** **0 Errors / 0 Warnings**.
 - **Vite Production Build:** Compiled successfully into optimized production chunks in 760ms.
 - **PHP Syntax Check:** **34/34 backend files** passed `php -l` without syntax warnings or errors.
-- **Database Dump:** Freshly exported and validated at `amar_foshol_final.sql` (92,286 bytes).
+- **Database Dump:** Consolidated and validated at `amar-foshol-backend/database/amar_foshol_submission_dump.sql` (compatible with MySQL 8.0+ and MariaDB).
 
 ---
 

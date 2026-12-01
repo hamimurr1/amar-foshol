@@ -169,14 +169,11 @@ erDiagram
 ### 1. Database Setup
 1. Start **Apache** and **MySQL** in XAMPP Control Panel.
 2. Open **phpMyAdmin** (`http://localhost/phpmyadmin`) or MySQL CLI.
-3. Create database:
-   ```sql
-   CREATE DATABASE amar_foshol CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-4. Import the provided export file:
+3. Import the official submission SQL dump:
    ```bash
-   mysql -u root amar_foshol < amar_foshol_final.sql
+   mysql -u root < amar-foshol-backend/database/amar_foshol_submission_dump.sql
    ```
+   *(Or import `amar-foshol-backend/database/amar_foshol_submission_dump.sql` directly into phpMyAdmin)*.
 
 ### 2. Backend & Uploads Setup
 1. Ensure the backend directory is accessible via Apache. In standard XAMPP, create an NTFS Directory Junction or Alias:
@@ -213,11 +210,14 @@ erDiagram
 
 ## 🔑 Demo & Test Accounts
 
-| Role | Name | Email | Password | Access / Portal |
+All pre-seeded demo accounts are configured with the unified password: **`Farmer@123`** (bcrypt-hashed).
+
+| Role | Name | Email | Password | Primary Portal / Route |
 | :--- | :--- | :--- | :--- | :--- |
 | **Admin** | AmarFoshol Admin | `admin@amarfoshol.com` | `Farmer@123` | `/admin/dashboard` |
-| **Farmer** | Abdul Karim | `farmer@amarfoshol.com` | `Farmer@123` | `/farmer/dashboard` |
-| **Buyer** | Tanvir Ahmed | `buyer@amarfoshol.com` | `Buyer@123` | `/buyer/dashboard` |
+| **Farmer (Primary)** | Rahim Uddin | `rahim.uddin@amarfoshol.com` | `Farmer@123` | `/farmer/dashboard` |
+| **Farmer (Secondary)** | Karim Mia | `karim.mia@amarfoshol.com` | `Farmer@123` | `/farmer/dashboard` |
+| **Buyer (Demo)** | Tanvir Ahmed | `buyer@amarfoshol.com` | `Buyer@123` | `/buyer/dashboard` |
 
 ---
 

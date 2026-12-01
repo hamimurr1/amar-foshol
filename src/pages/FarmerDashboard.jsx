@@ -237,8 +237,8 @@ export default function FarmerDashboard() {
         p.categoryId === selectedCategory;
       const matchSearch =
         !productSearch ||
-        p.name.toLowerCase().includes(productSearch.toLowerCase()) ||
-        p.category?.toLowerCase().includes(productSearch.toLowerCase());
+        String(p?.name || "").toLowerCase().includes(String(productSearch || "").toLowerCase()) ||
+        String(p?.category || "").toLowerCase().includes(String(productSearch || "").toLowerCase());
       return matchCat && matchSearch;
     });
   }, [products, selectedCategory, productSearch]);

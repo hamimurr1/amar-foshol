@@ -86,26 +86,64 @@ export default function Marketplace() {
   // Filter products by search query and category, then sort by price
   const filteredProducts = products
     .filter((product) => {
-      // Check search across product name, farmer name, and location
-      const query = search.toLowerCase();
-      const matchesSearch =
-        product.name.toLowerCase().includes(query) ||
-        product.farmer.toLowerCase().includes(query) ||
-        product.location.toLowerCase().includes(query);
+      if (!product) return false;
 
-      // Check category match (keeps original category names/IDs intact)
+      // Safe string conversion for all searchable fields to prevent null crashes
+      const name = String(product.name || "").toLowerCase();
+      const description = String(product.description || "").toLowerCase();
+      const farmer = String(product.farmer || "").toLowerCase();
+      const location = String(product.location || product.district || "").toLowerCase();
+      const categoryName = String(product.category || "").toLowerCase();
+
+      // Normalize search query
+      const query = String(search || "").trim().toLowerCase();
+
+      let matchesSearch = true;
+      if (query !== "") {
+        // Direct match against any field (name, description, farmer, location, category)
+        const directMatch =
+          name.includes(query) ||
+          description.includes(query) ||
+          farmer.includes(query) ||
+          location.includes(query) ||
+          categoryName.includes(query);
+
+        if (directMatch) {
+          matchesSearch = true;
+        } else {
+          // Multi-word search: every word must appear across product metadata
+          const words = query.split(/\s+/).filter(Boolean);
+          matchesSearch =
+            words.length > 0 &&
+            words.every(
+              (word) =>
+                name.includes(word) ||
+                description.includes(word) ||
+                farmer.includes(word) ||
+                location.includes(word) ||
+                categoryName.includes(word)
+            );
+        }
+      }
+
+      // Check category match (keeps original category names/IDs intact, null-safe)
       const matchesCategory =
         category === "All" ||
-        product.category === category ||
-        String(product.categoryId) === String(category);
+        categoryName === String(category || "").toLowerCase() ||
+        String(product.categoryId || "") === String(category || "") ||
+        String(product.category_id || "") === String(category || "");
 
       return matchesSearch && matchesCategory;
     })
     .sort((a, b) => {
-      if (sort === "low") return a.price - b.price;
-      if (sort === "high") return b.price - a.price;
+      const priceA = Number(a?.price) || 0;
+      const priceB = Number(b?.price) || 0;
+      if (sort === "low") return priceA - priceB;
+      if (sort === "high") return priceB - priceA;
       // Default: show newest products (highest ID) first
-      return b.id - a.id;
+      const idA = Number(a?.id) || 0;
+      const idB = Number(b?.id) || 0;
+      return idB - idA;
     });
 
   // Get active category localized label
@@ -248,9 +286,13 @@ export default function Marketplace() {
             {/* MySQL Category Cards */}
             {categoriesList.map((cat) => {
               const count = products.filter(
-                (p) => p.category === cat.name || String(p.categoryId) === String(cat.id)
+                (p) =>
+                  String(p?.category || "").toLowerCase() === String(cat?.name || "").toLowerCase() ||
+                  String(p?.categoryId || p?.category_id || "") === String(cat?.id || "")
               ).length;
-              const isSelected = category === cat.name || category === String(cat.id);
+              const isSelected =
+                String(category || "").toLowerCase() === String(cat?.name || "").toLowerCase() ||
+                String(category || "") === String(cat?.id || "");
               const catName = t(`categories.${cat.name}`, cat.name);
 
               return (
@@ -409,9 +451,11 @@ export default function Marketplace() {
                     </div>
 
                     {/* Location */}
-                    <p className="mb-3 text-xs text-slate-500">
-                      📍 {product.location}
-                    </p>
+                    {product.location ? (
+                      <p className="mb-3 text-xs text-slate-500">
+                        📍 {product.location}
+                      </p>
+                    ) : null}
 
                     {/* Available Stock */}
                     {product.stock && (
